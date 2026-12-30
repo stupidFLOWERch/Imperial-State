@@ -30,12 +30,32 @@
 | `dropAll` `lostStep` `drawLost` | 死亡掉钱、捡回、画那堆光屑 |
 | `HOST` | 有值代表在 exe 里运行 |
 | `WSOLID` `FLOORS` `SAW` `EMIT` `WIND` `JAR` | 荒原的平台、脆弱地板、锯刃、箭矢、气流、光屑瓶，用荒原内部坐标 |
+| `LIFT` `FIRES` `BULB` `FOGX` | 移动石台、烽火台、新灯泡、黑雾 |
 | `wildSpawn` `wildFoe` `beastStep` | 荒原的敌人摆放、行为、荒原战兽 |
 | `wildStep` `wildProps` `wildMap` | 荒原每一步、场景、地图 |
-| `paintWorld` `chunk` | 荒原的石头、苔藓和遗迹：按 480 见方画好存起来；`prebuild` 在开始菜单里先把整张地图画好，免得游戏中卡顿 |
+| `paintWorld` `chunk` | 荒原的石头、苔藓和遗迹：按 480 见方画好存起来；`prebuild` 先画主角附近的，走远的丢掉，占用约 130 MB |
 | `wildBack` `wildFog` | 荒原远景、飘动的雾 |
 | `DECO` `RELIC` `BACKW` | 遗迹、战场遗物、后墙的位置 |
-| `heroBody` `vol` | 主角造型、角色的明暗和描边 |
+| `heroHead` `heroBody` `heroCurl` | 主角的头、身体、开场蜷睡的样子；配色和弹性在 `HERO`；`flame` 是火种，`needle` 是残针；`p.fw` 是斗篷撑开的程度（0–1），`p.wind` 表示正在乘风 |
+| `stepOn` `drawPrints` | 发光足迹：跑步、起跳、落地时留下；空中掉的光粒在 `hero` 里 |
+| `lights` `lightLayer` | 光照层：冷青灰遮罩，在光源处挖开，再用 `lighter` 叠暖光。画在场景之上、主角和光屑之下 |
+| `rimLight` `fireGrass` | 火光照在旗帜、婆婆和草上的暖边 |
+| `dust` | 前景光尘 |
+| `tipBox` | 所有操作提示的样式 |
+| `signStep` `drawSigns` | 石碑路标：走近淡入文字，走远淡出。加路标就往 `SIGN.list` 加一行 |
+| `altar` `ignite` `altarStep` | 存档点祭坛：画法、点亮、坐下休息。`ALTARS` 是三种石座配色，`ALTAR` 是大小、亮度和坐的位置 |
+| `beacon` `torchFlame` | 石柱火炬：背景墙、石柱、草尖的反光，火焰和火星。参数是 `TORCH` 和 `LIGHT.torch` |
+| `rimFoe` | 敌人的冷色轮廓光，攻击前摇时加强。参数是 `FOERIM` |
+| `ceiling` `stake` `contact` | 地下岩顶、木刺、小道具接触阴影，都画进场景贴图。参数是 `CEIL` `PROP` |
+| `healBack` `healFront` `healLink` | 按住 F 回血的灯花、光纹、飞向灯泡的光丝，参数是 `HEAL`；`p.hl` 是上次回血的时刻 |
+| `restLight` `restFront` | 灯盏旁回血的光丝和光晕，参数是 `MEND` |
+| `altarRoot` | 石座底部的接触阴影和压在前面的草叶，参数是 `ROOT` |
+| `tipCard` | 主副双行的提示框，参数是 `TIP.sub` `TIP.subColor` |
+| `frontPlant` | 最前景的虚焦植物，只模糊一次，存成贴图 |
+| `baked` | 把旗帜、婆婆这类每帧都一样的东西画成贴图，省下每帧重画 |
+| `hud` `hudArt` | 左上角界面，每秒更新 30 次，其余时间直接贴图 |
+| `LIGHT` `DUST` `STEP` `TIP` `EDGE` `HUDS` `FRONT` `SIGN` | 上面这些的微调参数，集中在同一段 |
+| `vol` | 角色的明暗和描边 |
 | `step` | 每一步的游戏逻辑，每秒固定 120 步 |
 | `draw` | 画面，与逻辑分开，每帧画一次 |
 
@@ -74,7 +94,7 @@
 | 离开平台后仍可起跳 | 0.09 秒 |
 | 提前按跳 / 攻击仍有效 | 0.12 / 0.14 秒 |
 
-改了跳跃、速度或冲刺后，要重新确认：只有二段跳过不了裂口，加上冲刺能过；没有二段跳上不了荒原高地；其他坑不用冲刺也能过。
+改了跳跃、速度或冲刺后，要重新确认：只有二段跳过不了裂口，加上冲刺能过；没有二段跳上不了荒原高地，也不能靠谷底的气流上去；其他坑不用冲刺也能过。
 
 ## 打包成 exe
 
@@ -96,12 +116,16 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 
 | 字段 | 内容 |
 |---|---|
-| `bench` | 上次的休息点：`wake`、`lamp1`、`ring`、`hut`、`lamp` |
+| `bench` | 上次的休息点：`wake`、`lamp1`、`ring`、`deep`、`gate`、`hut`、`lamp` |
+| `lamps` | 点亮过的灯盏，名字同上；`lamp1` 看 `lit` |
 | `dash` / `dj` | 是否获得冲刺 / 二段跳 |
 | `lit` | 第一盏灯是否亮了 |
 | `beast` | 是否打败荒原战兽 |
 | `cells` | 荒原地图去过的格子 |
-| `got` | 拿过的光屑瓶 |
+| `got` | 拿过的光屑瓶，按 `JAR` 里的顺序记；新瓶子只能加在最后 |
+| `fa` / `fb` | 地底 / 天上的烽火台是否亮了 |
+| `bulb` | 是否拿到新灯泡（血量上限 6） |
+| `mv` | 地图版本；没有它的旧存档，掉在斗技场一带的光屑会移到新位置 |
 | `boss` | 是否打败骑士狗 |
 | `coins` | 身上的光屑数量 |
 | `lost` | 死亡时掉的那一堆：位置和数量；没有就是空 |
