@@ -4,60 +4,76 @@
 
 玩游戏：双击 `皇国 万古帝域.exe`。改代码时可以用浏览器打开 [index.html](../index.html) 快速查看，改好后再打包成 exe。
 
-整个游戏在这一个文件里：HTML + Canvas 2D + 原生 JavaScript，声音用 Web Audio 实时合成，没有图片和音频文件。唯一的外部资源是 Google Fonts 字体，连不上时改用系统字体。
+游戏用 HTML + Canvas 2D + 原生 JavaScript 写成。`index.html` 只有页面骨架，样式在 `css/`，代码在 `js/`，要整个文件夹放在一起才能运行。没有用框架，改完直接刷新就能看。声音用 Web Audio 实时合成，没有图片和音频文件。唯一的外部资源是 Google Fonts 字体，连不上时改用系统字体。
 
 ## 代码结构
 
-在 `index.html` 里搜索这些名字就能找到对应部分。
-
-| 名字 | 作用 |
+| 文件夹 | 内容 |
 |---|---|
-| `opt` | 语言、音量、震动、对话速度、改过的按键 |
-| `KEY0` `ALT` `BIND` | 默认主键、固定的备用键、实际生效的按键 |
-| `EN` `tr` | 英文词典（以中文原文为键）、翻译。加新文字时在 `EN` 里补一行；`{jump}` 这类标记会换成玩家现在的按键 |
-| `VIEWS` `show` `ACT` | 主页面和暂停菜单的各页、换页、每个按钮做什么 |
-| `sfx` `crack` `hum` | 音调、噪声、回血蓄力声 |
-| `FEEL` `impact` | 手感参数、命中反馈 |
-| `SOLID` `SPIKE` `FLOWER` | 地面和平台、尖刺、弹跳花 |
-| `USE` `BENCH` `ZONES` | 可互动的东西、休息点、区域名称和配色 |
-| `spawn` `populate` | 重生、放置小怪和 Boss |
-| `hero` `slash` | 主角移动和回血、攻击判定 |
-| `enemies` | 小怪行为 |
-| `choose` `bossStep` `beat` | 骑士狗（代码里叫气死狗）选招、出招、被打败 |
-| `ELDER` `REST` `LINES` | 婆婆按 E 的对白；以 `>` 开头的句子是小精灵说的 |
-| `MUTTER` | 婆婆路过时的自言自语；`mutterStep` 在路过时自动播放，不暂停游戏 |
-| `interact` | 按 E 的互动 |
-| `dropAll` `lostStep` `drawLost` | 死亡掉钱、捡回、画那堆光屑 |
-| `HOST` | 有值代表在 exe 里运行 |
-| `WSOLID` `FLOORS` `SAW` `EMIT` `WIND` `JAR` | 荒原的平台、脆弱地板、锯刃、箭矢、气流、光屑瓶，用荒原内部坐标 |
-| `LIFT` `FIRES` `BULB` `FOGX` | 移动石台、烽火台、新灯泡、黑雾 |
-| `wildSpawn` `wildFoe` `beastStep` | 荒原的敌人摆放、行为、荒原战兽 |
-| `wildStep` `wildProps` `wildMap` | 荒原每一步、场景、地图 |
-| `paintWorld` `chunk` | 荒原的石头、苔藓和遗迹：按 480 见方画好存起来；`prebuild` 先画主角附近的，走远的丢掉，占用约 130 MB |
-| `wildBack` `wildFog` | 荒原远景、飘动的雾 |
-| `DECO` `RELIC` `BACKW` | 遗迹、战场遗物、后墙的位置 |
-| `heroHead` `heroBody` `heroCurl` | 主角的头、身体、开场蜷睡的样子；配色和弹性在 `HERO`；`flame` 是火种，`needle` 是残针；`p.fw` 是斗篷撑开的程度（0–1），`p.wind` 表示正在乘风 |
-| `stepOn` `drawPrints` | 发光足迹：跑步、起跳、落地时留下；空中掉的光粒在 `hero` 里 |
-| `lights` `lightLayer` | 光照层：冷青灰遮罩，在光源处挖开，再用 `lighter` 叠暖光。画在场景之上、主角和光屑之下 |
-| `rimLight` `fireGrass` | 火光照在旗帜、婆婆和草上的暖边 |
-| `dust` | 前景光尘 |
-| `tipBox` | 所有操作提示的样式 |
-| `signStep` `drawSigns` | 石碑路标：走近淡入文字，走远淡出。加路标就往 `SIGN.list` 加一行 |
-| `altar` `ignite` `altarStep` | 存档点祭坛：画法、点亮、坐下休息。`ALTARS` 是三种石座配色，`ALTAR` 是大小、亮度和坐的位置 |
-| `beacon` `torchFlame` | 石柱火炬：背景墙、石柱、草尖的反光，火焰和火星。参数是 `TORCH` 和 `LIGHT.torch` |
-| `rimFoe` | 敌人的冷色轮廓光，攻击前摇时加强。参数是 `FOERIM` |
-| `ceiling` `stake` `contact` | 地下岩顶、木刺、小道具接触阴影，都画进场景贴图。参数是 `CEIL` `PROP` |
-| `healBack` `healFront` `healLink` | 按住 F 回血的灯花、光纹、飞向灯泡的光丝，参数是 `HEAL`；`p.hl` 是上次回血的时刻 |
-| `restLight` `restFront` | 灯盏旁回血的光丝和光晕，参数是 `MEND` |
-| `altarRoot` | 石座底部的接触阴影和压在前面的草叶，参数是 `ROOT` |
-| `tipCard` | 主副双行的提示框，参数是 `TIP.sub` `TIP.subColor` |
-| `frontPlant` | 最前景的虚焦植物，只模糊一次，存成贴图 |
-| `baked` | 把旗帜、婆婆这类每帧都一样的东西画成贴图，省下每帧重画 |
-| `hud` `hudArt` | 左上角界面，每秒更新 30 次，其余时间直接贴图 |
-| `LIGHT` `DUST` `STEP` `TIP` `EDGE` `HUDS` `FRONT` `SIGN` | 上面这些的微调参数，集中在同一段 |
-| `vol` | 角色的明暗和描边 |
-| `step` | 每一步的游戏逻辑，每秒固定 120 步 |
-| `draw` | 画面，与逻辑分开，每帧画一次 |
+| `js/core` | 画布、选项、翻译、输入、声音、手感、状态、每一步 |
+| `js/player` | 主角：移动攻击、回血、休息、死亡、造型 |
+| `js/enemies` | 旧四段的小怪和骑士狗 |
+| `js/world` | 旧四段的关卡、互动和对话 |
+| `js/wasteland` | 九天荒原：地图、敌人、战兽、对白、画面 |
+| `js/render` | 通用画法、界面、光照、微调参数、每帧画面 |
+| `js/ui` | 主页面和暂停菜单 |
+| `js/main.js` | 读存档、开始循环，必须最后加载 |
+
+这些是按顺序加载的普通脚本，不是 `import` / `export` 模块，因为浏览器不让双击打开的网页加载那种模块。所以：
+
+- 所有文件共用同一批名字，新名字不能和别的文件重复。
+- 加新文件时，要在 `index.html` 里加一行 `<script>`，放在它用到的东西后面。打包脚本会自动收进 `js/` 和 `css/` 里的文件。
+
+下表的文件都在 `js/` 里。
+
+| 名字 | 文件 | 作用 |
+|---|---|---|
+| `opt` | `core/options.js` | 语言、音量、震动、对话速度、改过的按键 |
+| `KEY0` `ALT` `BIND` | `core/options.js` | 默认主键、固定的备用键、实际生效的按键 |
+| `EN` `tr` | `core/i18n.js` | 英文词典（以中文原文为键）、翻译。加新文字时在 `EN` 里补一行；`{jump}` 这类标记会换成玩家现在的按键 |
+| `VIEWS` `show` `ACT` | `ui/menu.js` | 主页面和暂停菜单的各页、换页、每个按钮做什么 |
+| `sfx` `crack` `hum` | `core/audio.js` | 音调、噪声、回血蓄力声 |
+| `FEEL` `impact` | `core/feel.js` | 手感参数、命中反馈 |
+| `SOLID` `SPIKE` `FLOWER` | `world/level.js` | 地面和平台、尖刺、弹跳花 |
+| `USE` `BENCH` `ZONES` | `world/level.js` | 可互动的东西、休息点、区域名称和配色 |
+| `spawn` `populate` | `core/state.js` | 重生、放置小怪和 Boss |
+| `hero` `slash` | `player/hero.js` | 主角移动和回血、攻击判定 |
+| `enemies` | `enemies/foes.js` | 小怪行为 |
+| `choose` `bossStep` `beat` | `enemies/knight-dog.js` | 骑士狗（代码里叫气死狗）选招、出招、被打败 |
+| `ELDER` `REST` `LINES` | `wasteland/story.js` `world/mutter.js` | 婆婆按 E 的对白；以 `>` 开头的句子是小精灵说的 |
+| `MUTTER` | `world/mutter.js` | 婆婆路过时的自言自语；`mutterStep` 在路过时自动播放，不暂停游戏 |
+| `interact` | `world/interact.js` | 按 E 的互动 |
+| `dropAll` `lostStep` `drawLost` | `player/death.js` | 死亡掉钱、捡回、画那堆光屑 |
+| `HOST` | `ui/menu.js` | 有值代表在 exe 里运行 |
+| `WSOLID` `FLOORS` `SAW` `EMIT` `WIND` `JAR` | `wasteland/map.js` | 荒原的平台、脆弱地板、锯刃、箭矢、气流、光屑瓶，用荒原内部坐标 |
+| `LIFT` `FIRES` `BULB` `FOGX` | `wasteland/map.js` | 移动石台、烽火台、新灯泡、黑雾 |
+| `wildSpawn` `wildFoe` `beastStep` | `wasteland/foes.js` `wasteland/beast.js` | 荒原的敌人摆放、行为、荒原战兽 |
+| `wildStep` `wildProps` `wildMap` | `wasteland/step.js` `wasteland/scene.js` | 荒原每一步、场景、地图 |
+| `paintWorld` `chunk` | `wasteland/terrain.js` | 荒原的石头、苔藓和遗迹：按 480 见方画好存起来；`prebuild` 先画主角附近的，走远的丢掉，占用约 130 MB |
+| `wildBack` `wildFog` | `wasteland/background.js` | 荒原远景、飘动的雾 |
+| `DECO` `RELIC` `BACKW` | `wasteland/terrain.js` | 遗迹、战场遗物、后墙的位置 |
+| `heroHead` `heroBody` `heroCurl` | `player/hero-art.js` | 主角的头、身体、开场蜷睡的样子；配色和弹性在 `HERO`；`flame` 是火种，`needle` 是残针；`p.fw` 是斗篷撑开的程度（0–1），`p.wind` 表示正在乘风 |
+| `stepOn` `drawPrints` | `player/hero.js` `player/hero-art.js` | 发光足迹：跑步、起跳、落地时留下；空中掉的光粒在 `hero` 里 |
+| `lights` `lightLayer` | `render/lighting.js` | 光照层：冷青灰遮罩，在光源处挖开，再用 `lighter` 叠暖光。画在场景之上、主角和光屑之下 |
+| `rimLight` `fireGrass` | `render/lighting.js` | 火光照在旗帜、婆婆和草上的暖边 |
+| `dust` | `render/tips.js` | 前景光尘 |
+| `tipBox` | `render/tips.js` | 所有操作提示的样式 |
+| `signStep` `drawSigns` | `render/lighting.js` | 石碑路标：走近淡入文字，走远淡出。加路标就往 `SIGN.list` 加一行 |
+| `altar` `ignite` `altarStep` | `wasteland/altar.js` | 存档点祭坛：画法、点亮、坐下休息。`ALTARS` 是三种石座配色，`ALTAR` 是大小、亮度和坐的位置 |
+| `beacon` `torchFlame` | `wasteland/props-art.js` | 石柱火炬：背景墙、石柱、草尖的反光，火焰和火星。参数是 `TORCH` 和 `LIGHT.torch` |
+| `rimFoe` | `render/actors.js` | 敌人的冷色轮廓光，攻击前摇时加强。参数是 `FOERIM` |
+| `ceiling` `stake` `contact` | `wasteland/paint.js` | 地下岩顶、木刺、小道具接触阴影，都画进场景贴图。参数是 `CEIL` `PROP` |
+| `healBack` `healFront` `healLink` | `player/heal.js` | 按住 F 回血的灯花、光纹、飞向灯泡的光丝，参数是 `HEAL`；`p.hl` 是上次回血的时刻 |
+| `restLight` `restFront` | `player/rest.js` `player/heal.js` | 灯盏旁回血的光丝和光晕，参数是 `MEND` |
+| `altarRoot` | `wasteland/altar.js` | 石座底部的接触阴影和压在前面的草叶，参数是 `ROOT` |
+| `tipCard` | `render/tips.js` | 主副双行的提示框，参数是 `TIP.sub` `TIP.subColor` |
+| `frontPlant` | `wasteland/background.js` | 最前景的虚焦植物，只模糊一次，存成贴图 |
+| `baked` | `wasteland/props-art.js` | 把旗帜、婆婆这类每帧都一样的东西画成贴图，省下每帧重画 |
+| `hud` `hudArt` | `render/hud.js` | 左上角界面，每秒更新 30 次，其余时间直接贴图 |
+| `LIGHT` `DUST` `STEP` `TIP` `EDGE` `HUDS` `FRONT` `SIGN` | `render/tuning.js` | 上面这些的微调参数，集中在同一个文件 |
+| `vol` | `player/hero-art.js` | 角色的明暗和描边 |
+| `step` | `core/step.js` | 每一步的游戏逻辑，每秒固定 120 步 |
+| `draw` | `render/draw.js` | 画面，与逻辑分开，每帧画一次 |
 
 `mode` 是当前状态：`menu`、`play`、`map`、`talk`、`dead`、`end`。
 
@@ -98,7 +114,7 @@
 
 ## 打包成 exe
 
-`皇国 万古帝域.exe` 是一个 Windows 窗口，用系统自带的 WebView2 显示打包在里面的 `index.html`。改完 `index.html` 后要重新打包，exe 才会更新（先关掉游戏）：
+`皇国 万古帝域.exe` 是一个 Windows 窗口，用系统自带的 WebView2 显示打包在里面的 `index.html`、`css/` 和 `js/`。改完其中任何一个后要重新打包，exe 才会更新（先关掉游戏）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
@@ -134,7 +150,7 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 
 选项另外存在 `forest-sprite-opt`，开始新游戏不会清掉。
 
-读存档的代码必须放在所有 `BENCH` 登记之后（现在在文件末尾）。以前放得太早，荒原的存档刷新后读不回来，已修好。
+读存档的代码必须放在所有 `BENCH` 登记之后（现在在 `js/main.js`）。以前放得太早，荒原的存档刷新后读不回来，已修好。
 
 清除浏览器数据会丢失存档和选项。旧版的 `forest-sprite-1` 不再读取，所以加入荒原后会从头开始。改变字段含义时要换键名，否则旧存档可能出错。`seen` 按区域顺序存，增加区域或调整顺序时尤其要注意。
 
@@ -145,7 +161,7 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 - 荒原以外的地名和台词还是旧版，要改的内容见[需求](requirements.md#路线)。
 - 区域判断只看左右位置（`zoneAt`），做上下相连的地图前要先改。
 - 新画风只用在九天荒原和主角身上，旧区域仍是剪影画法。
-- 所有内容在一个文件里。做圣卫军营前，建议拆成关卡、角色、Boss、画面几个文件。
+- 各个 `js` 文件共用全局变量，还没有真正互相隔离。
 
 ## 检查清单
 

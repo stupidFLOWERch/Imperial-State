@@ -1,0 +1,35 @@
+// ---------- 状态 ----------
+const SAVE = 'forest-sprite-2';
+const fresh = () => ({ bench: 'wake', dash: false, dj: false, boss: false, beast: false, lit: false, coins: 0, lost: null, crack: false, fa: false, fb: false, bulb: false, mv: 2, seen: [false, false, false, false, false], cells: [], got: [], lamps: [] });
+let save = fresh();
+const store = () => { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) {} };
+let mode = 'menu', T = 0, stop = 0, shake = 0, foes = [], bits = [], coins = [], waves = [], boss = null, orb = null, doors = 0;
+let banner = null, talk = null, note = null, fade = 0, deadT = 0, zone = -1, near = null, end = false;
+const p = {}, cam = { x: 0, y: 380 };
+function spawn() {
+  const [x, y] = BENCH[save.bench];
+  Object.assign(p, { x: x - 17, y: y - 60, w: 34, h: 60, vx: 0, vy: 0, dir: 1, hp: HPM(), en: p.en || 0, ground: true, coy: 0, buf: 0, atk: 0, cd: 0, aim: 'side', hit: new Set(), inv: 0, lock: 0, dash: 0, dcd: 0, air: true, heal: 0, safe: [x - 17, y - 60], spot: [x - 17, y - 60], sq: 0, walk: 0, faint: save.bench === 'wake' && !save.lit, out: 0, wake: 0, woke: -9 });
+  motes = []; prints = []; p.rest = p.sit = p.ign = null; p.sy = p.rk = p.rg = p.rl = 0; p.fin = p.hl = -9; mutter = null; for (const m of MUTTER) { m.near = false; m.n = 0; }
+  populate(); cam.x = p.x - W / 2; cam.y = clamp(p.y - 440, wild() ? -1000 : -160, wild() ? 1740 : 345); dark = wild() && !save.lit ? 1 : 0; trail = []; doors = 0; stop = slow = after = 0; fx = [];
+}
+function populate() {
+  const c = (x, a, b, y) => ({ k: 'crawl', x, y: y - 46, w: 54, h: 46, vx: 0, dir: -1, hp: 3, a, b, s: 'walk', t: 0, fl: 0, kb: 0 });
+  const f = (x, y) => ({ k: 'fly', x, y, hx: x, hy: y, w: 42, h: 36, vx: 0, vy: 0, dir: -1, hp: 2, s: 'idle', t: rnd(0, 6), fl: 0, kb: 0 });
+  foes = [c(1250, 1010, 1480, 900), c(1800, 1560, 1985, 900), f(2420, 610), c(2860, 2710, 2970, 860), f(3080, 560), c(3850, 3710, 4100, 900), c(4300, 4110, 4480, 900), f(4180, 470)];
+  waves = []; coins = []; orb = null; wildSpawn();
+  boss = { x: 5640, y: 790, w: 96, h: 110, vx: 0, vy: 0, dir: -1, rec: 0, hp: 22, s: save.boss ? 'sleep' : 'wait', t: 0, fl: 0, rage: false, chain: 0 };
+  if (save.boss && !save.dash) orb = { x: 5450, y: 850 };
+}
+const hitR = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const R = (a) => ({ x: a[0], y: a[1], w: a[2], h: a[3] });
+const solids = () => wild() ? WSOLID.concat(wsolids(), doors ? [[AL2 - 40, -120, 40, 420], [AR2, -120, 40, 420]] : []) : doors ? SOLID.concat([[AL - 40, 500, 40, 400], [AR, 500, 40, 400]]) : SOLID;
+function move(o, dx, dy) {
+  let g0 = false, wall = false; const L = solids();
+  o.x += dx; for (const s of L) if (hitR(o, R(s))) { o.x = dx > 0 ? s[0] - o.w : s[0] + s[2]; wall = true; }
+  o.y += dy; for (const s of L) if (hitR(o, R(s))) { if (dy > 0) { o.y = s[1] - o.h; g0 = true; } else o.y = s[1] + s[3]; o.vy = 0; }
+  return { g: g0, wall };
+}
+function puff(x, y, n, c, sp = 220, life = .5) { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.3, 1) * sp; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(2, 6), t: life * rnd(.6, 1.2), l: life, c }); } }
+const say = (s, d = 3) => { note = { s, t: d }; };
+const jolt = (v) => { if (!calm.matches) shake = Math.max(shake, v * opt.shake / 100); };
+

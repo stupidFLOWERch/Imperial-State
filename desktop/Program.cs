@@ -1,4 +1,4 @@
-// 游戏的桌面外壳：用 Windows 自带的 WebView2 显示打包在 exe 里的 index.html
+// 游戏的桌面外壳：用 Windows 自带的 WebView2 显示打包在 exe 里的网页文件
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -117,8 +117,12 @@ class GameWindow : Form
         c.AddWebResourceRequestedFilter(Home + "*", CoreWebView2WebResourceContext.All);
         c.WebResourceRequested += delegate(object s, CoreWebView2WebResourceRequestedEventArgs e)
         {
-            bool ok = e.Request.Uri == Home;
-            e.Response = c.Environment.CreateWebResourceResponse(new MemoryStream(ok ? Program.Res("index.html") : new byte[0]), ok ? 200 : 404, ok ? "OK" : "Not Found", "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store");
+            // 网址就是资源名：js/main.js 对应打包时登记的 js/main.js
+            string name = e.Request.Uri == Home ? "index.html" : e.Request.Uri.Substring(Home.Length);
+            string type = name.EndsWith(".html") ? "text/html" : name.EndsWith(".css") ? "text/css" : name.EndsWith(".js") ? "text/javascript" : null;
+            byte[] b = type == null ? null : Program.Res(name);
+            bool ok = b != null;
+            e.Response = c.Environment.CreateWebResourceResponse(new MemoryStream(ok ? b : new byte[0]), ok ? 200 : 404, ok ? "OK" : "Not Found", "Content-Type: " + (type ?? "text/plain") + "; charset=utf-8\r\nCache-Control: no-store");
         };
         c.WebMessageReceived += delegate(object s, CoreWebView2WebMessageReceivedEventArgs e)
         {
