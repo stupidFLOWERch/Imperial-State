@@ -43,7 +43,7 @@ function hero(dt) {
   if (p.ab > 0 && p.cd <= 0 && !p.heal && p.dash <= 0) { p.ab = 0; p.atk = .2; p.cd = .31; p.hit = new Set(); p.aim = K.up ? 'up' : K.down && !p.ground ? 'down' : 'side'; p.sw = !p.sw; crack(rnd(1000, 1250), .1, .16, 'lowpass'); }
   const was = p.ground, vy = p.vy, m = move(p, p.vx * dt, p.vy * dt); p.ground = m.g;
   if (m.g) { if (!was) { if (vy > 300) stepOn(-7, 9); p.sq = Math.min(.3, vy / 2600); if (vy > 500) puff(p.x + 17, p.y + 60, 6, '#c5d6cf', 100, .35); } p.coy = .09; p.air = p.dj = true; }
-  const w0 = Math.floor(p.walk / Math.PI - .5); p.walk += Math.abs(p.vx) * dt / 26; if (p.ground && Math.abs(p.vx) > 60 && Math.floor(p.walk / Math.PI - .5) !== w0) stepOn(6);
+  const w0 = Math.floor(p.walk / Math.PI - .5); p.walk += Math.abs(p.vx) * dt * Math.PI / HP.run; if (p.ground && Math.abs(p.vx) > 60 && Math.floor(p.walk / Math.PI - .5) !== w0) stepOn(6);
   if (!p.ground && (p.gt = (p.gt || 0) - dt) <= 0) { p.gt = STEP.air; bits.push({ x: p.x + 17 + rnd(-7, 7), y: p.y + rnd(46, 60), vx: rnd(-12, 12), vy: rnd(4, 26), r: rnd(.8, 1.9), t: STEP.airLife, l: STEP.airLife, c: DUST.colors[Math.random() < .6 ? 0 : 1], g: 1 }); }
   // 记住安全的位置
   if (p.ground && p.inv <= 0 && !SPIKE.some((s) => hitR({ x: p.x - 70, y: p.y - 20, w: 174, h: 120 }, R(s))) && SOLID.some((s) => p.y + 60 === s[1] && p.x > s[0] + 24 && p.x + 34 < s[0] + s[2] - 24)) { p.safe = [p.x, p.y]; if (!inArena()) p.spot = p.safe; }

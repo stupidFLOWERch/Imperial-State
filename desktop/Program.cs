@@ -119,10 +119,10 @@ class GameWindow : Form
         {
             // 网址就是资源名：js/main.js 对应打包时登记的 js/main.js
             string name = e.Request.Uri == Home ? "index.html" : e.Request.Uri.Substring(Home.Length);
-            string type = name.EndsWith(".html") ? "text/html" : name.EndsWith(".css") ? "text/css" : name.EndsWith(".js") ? "text/javascript" : null;
+            string type = name.EndsWith(".html") ? "text/html" : name.EndsWith(".css") ? "text/css" : name.EndsWith(".js") ? "text/javascript" : name.EndsWith(".webp") ? "image/webp" : name.EndsWith(".png") ? "image/png" : name.EndsWith(".jpg") ? "image/jpeg" : null;
             byte[] b = type == null ? null : Program.Res(name);
             bool ok = b != null;
-            e.Response = c.Environment.CreateWebResourceResponse(new MemoryStream(ok ? b : new byte[0]), ok ? 200 : 404, ok ? "OK" : "Not Found", "Content-Type: " + (type ?? "text/plain") + "; charset=utf-8\r\nCache-Control: no-store");
+            e.Response = c.Environment.CreateWebResourceResponse(new MemoryStream(ok ? b : new byte[0]), ok ? 200 : 404, ok ? "OK" : "Not Found", "Content-Type: " + (type ?? "text/plain") + (type != null && type.StartsWith("image/") ? "" : "; charset=utf-8") + "\r\nCache-Control: no-store");
         };
         c.WebMessageReceived += delegate(object s, CoreWebView2WebMessageReceivedEventArgs e)
         {

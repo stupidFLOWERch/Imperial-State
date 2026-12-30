@@ -1,4 +1,4 @@
-﻿# 重新打包 exe：改完 index.html、css 或 js 后运行一次。只用 Windows 自带的编译器
+﻿# 重新打包 exe：改完 index.html、css、js 或 assets 后运行一次。只用 Windows 自带的编译器
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot; $root = Split-Path $here; $lib = "$here\lib"; $ico = "$here\icon.ico"; $exe = "$root\皇国 万古帝域.exe"
 if (-not (Test-Path $ico)) {
@@ -19,8 +19,8 @@ if (-not (Test-Path $ico)) {
   foreach ($q in $pngs) { $w.Write([byte[]]$q[1]) }
   [IO.File]::WriteAllBytes($ico, $o.ToArray())
 }
-# css 和 js 里的每个文件都打包进去，资源名用相对路径，例如 js/main.js
-$web = Get-ChildItem "$root\css", "$root\js" -Recurse -File -Include *.css, *.js | ForEach-Object { "/res:$($_.FullName),$($_.FullName.Substring($root.Length + 1).Replace('\', '/'))" }
+# css、js 和 assets 里的每个文件都打包进去，资源名用相对路径，例如 js/main.js
+$web = Get-ChildItem "$root\css", "$root\js", "$root\assets" -Recurse -File -Include *.css, *.js, *.webp, *.png, *.jpg | ForEach-Object { "/res:$($_.FullName),$($_.FullName.Substring($root.Length + 1).Replace('\', '/'))" }
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $a = @('/nologo', '/utf8output', '/codepage:65001', '/target:winexe', '/platform:x64', '/optimize+', "/out:$exe", "/win32icon:$ico", "/win32manifest:$here\app.manifest",
   "/r:$lib\Microsoft.Web.WebView2.Core.dll", "/r:$lib\Microsoft.Web.WebView2.WinForms.dll", '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll',

@@ -109,7 +109,7 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 | 冲刺（获得后） | `L`、`Shift` 或 `C` |
 | 回血 | 按住 `F` |
 | 互动 | `E` |
-| 地图 | `M` |
+| 地图 | `M` 打开或关闭，按住 `Tab` 边走边看（不暂停） |
 | 暂停 | `Esc` |
 
 ### 文档

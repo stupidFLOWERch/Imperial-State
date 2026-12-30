@@ -11,11 +11,14 @@
 <body>
 <canvas id="c" aria-label="横版动作游戏画面"></canvas>
 <div id="menu"><div id="card">
+<div id="frame"><i></i><i></i><i></i><i></i></div>
+<i id="crest"></i>
 <h1 id="ttl">皇国 万古帝域</h1>
 <p id="sub"></p>
+<i id="rule"></i>
 <div id="view"></div>
-<p id="tip"></p>
-</div></div>
+</div>
+<p id="tip"></p><span id="ver">Ver. 0.1.0</span></div>
 <div id="pad" hidden>
 <div><button data-k="up">上</button><button data-k="use">互动</button><button data-k="map">地图</button><button data-k="left">左</button><button data-k="down">下</button><button data-k="right">右</button></div>
 <div><button data-k="heal">聚光</button><button data-k="dash">流光</button><button data-k="pause">暂停</button><span></span><button data-k="atk">攻击</button><button data-k="jump">跳</button></div>
@@ -40,6 +43,7 @@
 <script src="js/core/step.js"></script>
 <script src="js/render/scene.js"></script>
 <script src="js/render/actors.js"></script>
+<script src="js/render/art.js"></script>
 <script src="js/render/sprites.js"></script>
 <script src="js/render/hud.js"></script>
 <script src="js/render/draw.js"></script>
@@ -56,11 +60,14 @@
 <script src="js/render/lighting.js"></script>
 <script src="js/render/tips.js"></script>
 <script src="js/player/hero-art.js"></script>
+<script src="js/player/hero-pic.js"></script>
+<script src="js/render/map-view.js"></script>
 <script src="js/wasteland/foe-art.js"></script>
 <script src="js/wasteland/beast-art.js"></script>
 <script src="js/wasteland/elder-art.js"></script>
 <script src="js/wasteland/altar.js"></script>
 <script src="js/wasteland/props-art.js"></script>
+<script src="js/ui/title-art.js"></script>
 <script src="js/ui/menu.js"></script>
 <script src="js/main.js"></script>
 </body>

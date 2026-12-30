@@ -16,7 +16,7 @@ function wildStep(dt) {
   if (!save.bulb && Math.abs(p.x + 17 - BULB[0]) < 46 && Math.abs(p.y + 60 - BULB[1]) < 80) { save.bulb = true; p.hp = HPM(); store(); banner = { n: '新的灯泡', s: '藤枝上多了一盏，能多撑一次', t: 5 }; puff(BULB[0], BULB[1] - 50, 44, '#fff0b8', 340, 1.2); sfx(523, 1046, .9, 'sine', .12); p.bloom = p.pop = .4; }
   if (fogUp() && Math.abs(p.x + 17 - FOGX) < 110 && !(note && note.fog)) { say('黑雾挡住了路。地底和天上，各有一座熄灭的烽火台', 4); note.fog = true; }
   beastStep(dt);
-  const k = Math.floor((p.x - WX) / 400) + ',' + Math.floor((p.y + 30) / 400); if (!save.cells.includes(k)) save.cells.push(k);
+  const k = Math.floor((p.x - WX) / 400) + ',' + Math.floor((p.y + 30) / 400); if (!save.cells.includes(k)) save.cells.push(k); roomStep();
 }
 function cutShots(b) { for (const s of shots) if (!s.wave && !s.dead && hitR(b, s)) { s.dead = true; impact(s.x + 22, s.y + 4, 'block'); } }
 function inWind(dt) { for (const w of winds()) if (hitR(p, R(w))) { p.vy = lerp(p.vy, w[3] > 600 && p.y > w[1] + 260 ? -900 : -400, 1 - Math.exp(-9 * dt)); p.air = p.dj = true; p.jumping = false; p.wind = .25; if (Math.random() < .2) bits.push({ x: rnd(w[0], w[0] + w[2]), y: p.y + 70, vx: 0, vy: -420, r: 2, t: .4, l: .4, c: '#d8f0dc' }); } }

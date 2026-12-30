@@ -32,6 +32,10 @@
 | `KEY0` `ALT` `BIND` | `core/options.js` | 默认主键、固定的备用键、实际生效的按键 |
 | `EN` `tr` | `core/i18n.js` | 英文词典（以中文原文为键）、翻译。加新文字时在 `EN` 里补一行；`{jump}` 这类标记会换成玩家现在的按键 |
 | `VIEWS` `show` `ACT` | `ui/menu.js` | 主页面和暂停菜单的各页、换页、每个按钮做什么 |
+| `UI` `pick` `goBack` | `ui/menu.js` | 菜单的音效（移动、确定、返回、滑动、暂停、开始）、选中时的闪光、返回上一页。菜单里 `Z` / 回车确定，`X` / `Esc` 返回；`UP` 记着每页返回到哪里 |
+| `titleArt` `HOME` | `ui/title-art.js` | 主页背景：`assets/ui/title.webp` 加上火光、火星、薄雾、落叶；图没载入时用回荒原实景 |
+| `ICON` `uiIcon` | `ui/title-art.js` | 图标集 `assets/ui/icons.webp`，每格 96px。菜单里用 `btn(…, { i: 'gear' })` 选图标，图标的小动作写在 `css/style.css` |
+| `goldFrame` `plate` `keyCap` `hudBulb` | `render/hud.js` `render/tips.js` | 黑金风格的对话框、按键和血量灯泡；颜色在 `TIP` |
 | `sfx` `crack` `hum` | `core/audio.js` | 音调、噪声、回血蓄力声 |
 | `FEEL` `impact` | `core/feel.js` | 手感参数、命中反馈 |
 | `SOLID` `SPIKE` `FLOWER` | `world/level.js` | 地面和平台、尖刺、弹跳花 |
@@ -48,11 +52,14 @@
 | `WSOLID` `FLOORS` `SAW` `EMIT` `WIND` `JAR` | `wasteland/map.js` | 荒原的平台、脆弱地板、锯刃、箭矢、气流、光屑瓶，用荒原内部坐标 |
 | `LIFT` `FIRES` `BULB` `FOGX` | `wasteland/map.js` | 移动石台、烽火台、新灯泡、黑雾 |
 | `wildSpawn` `wildFoe` `beastStep` | `wasteland/foes.js` `wasteland/beast.js` | 荒原的敌人摆放、行为、荒原战兽 |
-| `wildStep` `wildProps` `wildMap` | `wasteland/step.js` `wasteland/scene.js` | 荒原每一步、场景、地图 |
+| `wildStep` `wildProps` | `wasteland/step.js` `wasteland/scene.js` | 荒原每一步、场景 |
+| `wildMap` `mapView` `peekMap` | `render/map-view.js` | 地图界面。`M` 打开会暂停（`mode` 是 `map`）；按住 `Tab` 由 `peekMap` 半透明叠在游戏上，不暂停，透明度是 `PEEK`。荒原的房间写在 `ROOMS`，改关卡布局时要一起改；石框和图标在 `assets/map/` |
 | `paintWorld` `chunk` | `wasteland/terrain.js` | 荒原的石头、苔藓和遗迹：按 480 见方画好存起来；`prebuild` 先画主角附近的，走远的丢掉，占用约 130 MB |
 | `wildBack` `wildFog` | `wasteland/background.js` | 荒原远景、飘动的雾 |
+| `pic` `setPic` | `render/art.js` | 载入 `assets/wasteland/` 里的图片：远景、祭坛、灯（灭 / 亮）、烽火台、二段跳祭台、拱门、石柱、石墙材质、木刺、锯刃、箭矢机关、脆弱地板、薄石台、移动石台。图没载入时自动用回代码画的版本 |
 | `DECO` `RELIC` `BACKW` | `wasteland/terrain.js` | 遗迹、战场遗物、后墙的位置 |
 | `heroHead` `heroBody` `heroCurl` | `player/hero-art.js` | 主角的头、身体、开场蜷睡的样子；配色和弹性在 `HERO`；`flame` 是火种，`needle` 是残针；`p.fw` 是斗篷撑开的程度（0–1），`p.wind` 表示正在乘风 |
+| `heroPic` `heroFrame` `heldNeedle` | `player/hero-pic.js` | 主角的图片动画：`heroFrame` 按状态挑帧，`HF` 是图集 `assets/hero/hero.webp` 的帧表，速度和坐姿位置在 `HP`；跑步时上半身用图（`RUN`），两条腿由 `runLegs` 用代码画、左右交替，一步多远在 `HP.run`；刀光是 `actors.js` 的 `crescent`，判定范围在 `slashBox`；`heldNeedle` 把残针画在身前，再把拳头盖回剑柄上，手只露出一点的帧（位置在 `GRIP`）用代码把拳头画大一些。图没载入时自动用回 `heroBody` |
 | `stepOn` `drawPrints` | `player/hero.js` `player/hero-art.js` | 发光足迹：跑步、起跳、落地时留下；空中掉的光粒在 `hero` 里 |
 | `lights` `lightLayer` | `render/lighting.js` | 光照层：冷青灰遮罩，在光源处挖开，再用 `lighter` 叠暖光。画在场景之上、主角和光屑之下 |
 | `rimLight` `fireGrass` | `render/lighting.js` | 火光照在旗帜、婆婆和草上的暖边 |
@@ -114,7 +121,7 @@
 
 ## 打包成 exe
 
-`皇国 万古帝域.exe` 是一个 Windows 窗口，用系统自带的 WebView2 显示打包在里面的 `index.html`、`css/` 和 `js/`。改完其中任何一个后要重新打包，exe 才会更新（先关掉游戏）：
+`皇国 万古帝域.exe` 是一个 Windows 窗口，用系统自带的 WebView2 显示打包在里面的 `index.html`、`css/`、`js/` 和 `assets/`。改完其中任何一个后要重新打包，exe 才会更新（先关掉游戏）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
@@ -138,6 +145,7 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 | `lit` | 第一盏灯是否亮了 |
 | `beast` | 是否打败荒原战兽 |
 | `cells` | 荒原地图去过的格子 |
+| `rooms` | 荒原地图去过的房间；没有它的旧存档用 `cells` 推算 |
 | `got` | 拿过的光屑瓶，按 `JAR` 里的顺序记；新瓶子只能加在最后 |
 | `fa` / `fb` | 地底 / 天上的烽火台是否亮了 |
 | `bulb` | 是否拿到新灯泡（血量上限 6） |

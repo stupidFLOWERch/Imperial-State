@@ -5,7 +5,7 @@ function step(dt) {
   T += dt; if (wild()) liftStep(); fade = Math.max(0, fade - dt * 2.5); shake = Math.max(0, shake - dt * 50);
   if (banner && (banner.t -= dt) <= 0) banner = null; if (note && (note.t -= dt) <= 0) note = null;
   if (mode === 'play') {
-    if (P.pause) { openMenu(); clear(); return; } if (P.map) { mode = 'map'; clear(); return; }
+    if (P.pause) { openMenu(); clear(); return; } if (P.map) { mode = 'map'; mapT = T; clear(); return; }
     if (stop > 0) { stop -= dt; if (P.jump) p.buf = .12; delete P.jump; return; }
     if (boss.s === 'intro' || beast.s === 'intro') { K.left = K.right = false; delete P.jump; delete P.atk; delete P.dash; }
     if (after > 0 && (after -= dt / .3 * (slow > 0 ? 1 : .3)) <= 0) { mode = 'talk'; clear(); return; }
@@ -17,9 +17,9 @@ function step(dt) {
     const z = zoneAt(p.x); if (z !== zone && !p.faint) { zone = z; if (!save.seen[z]) { save.seen[z] = true; store(); } if (!banner) banner = { n: ZONES[z].n, s: ZONES[z].s, t: 3 }; }
   } else if (mode === 'map') { if (P.map || P.pause || P.use) mode = 'play'; }
   else if (mode === 'talk') { talk.wait -= dt; typeStep(dt); if (talk.wait <= 0 && (P.use || P.atk || P.jump)) { if (talk.n < lineOf(talk).s.length) { talk.n = 1e3; clear(); return; } talk.i++; talk.n = 0; sfx(500, 420, .06, 'sine', .05); if (talk.i >= talk.l.length) { const e = talk.end; talk = null; mode = e ? 'end' : 'play'; if (e) deadT = 0; } } }
-  else if (mode === 'dead') { deadT += dt; if (deadT > 1.7) { spawn(); mode = 'play'; fade = 1; if (lostSay) say(lostSay, 5); } }
+  else if (mode === 'dead') { deadT += dt; if (heroOn() && !SPIKE.some((s) => hitR(p, R(s))) && p.y < (wild() ? 2800 : 1500)) { p.vy = Math.min(p.vy + 2400 * dt, 1000); move(p, 0, p.vy * dt); } if (deadT > 1.7) { spawn(); mode = 'play'; fade = 1; if (lostSay) say(lostSay, 5); } }
   else if (mode === 'end') { deadT += dt; if (deadT > 1.2 && (P.use || P.atk || P.jump)) { save.bench = 'hut'; store(); spawn(); mode = 'play'; fade = 1; } }
-  if (mode !== 'map') { prints = prints.filter((q) => (q.t -= dt) > 0); for (const b of bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .96; b.vy *= .96; } bits = bits.filter((b) => b.t > 0); }
+  if (mode !== 'map') { prints = prints.filter((q) => (q.t -= dt) > 0); for (const b of bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .96; b.vy *= .96; if (b.ay) b.vy += b.ay * dt; } bits = bits.filter((b) => b.t > 0); }
   let tx = p.x + 17 + p.dir * 70 - W / 2, ty = clamp(p.y - 440, -160, 345); if (K.down && p.ground && mode === 'play') ty += 90;
   if (wild()) ty = clamp(p.y - 440 + (K.down && p.ground && mode === 'play' ? 90 : 0), -1000, 1740);
   if (doors === 2) { const mid = (AL2 + AR2) / 2 - W / 2; tx = W > 1180 ? mid : clamp(tx, AL2 - 60, AR2 + 60 - W); }

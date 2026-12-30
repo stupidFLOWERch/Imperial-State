@@ -1,7 +1,7 @@
 // ---------- 声音 ----------
 let AC = null, MASTER = null;
-function sfx(f, f2, d, type = 'sine', v = .12) {
-  if (!AC || !opt.vol) return; const o = AC.createOscillator(), a = AC.createGain(), t = AC.currentTime;
+function sfx(f, f2, d, type = 'sine', v = .12, at = 0) { // at：晚几秒才响
+  if (!AC || !opt.vol) return; const o = AC.createOscillator(), a = AC.createGain(), t = AC.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
   a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(a).connect(MASTER); o.start(t); o.stop(t + d);
 }
