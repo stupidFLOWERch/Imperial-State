@@ -1,0 +1,25 @@
+# 打包出来的游戏（运行 desktop/build.ps1 就能重新做出来）
+*.exe
+desktop/old/
+
+# 日志和临时文件
+*.log
+*.tmp
+*.bak
+*~
+
+# 本机设置和密钥
+.env
+.env.*
+.claude/settings.local.json
+
+# Windows / macOS 自动产生的文件
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# 编辑器
+.vscode/
+.idea/
+.vs/
