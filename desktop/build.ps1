@@ -1,4 +1,4 @@
-﻿# 重新打包 exe：改完 index.html 后运行一次。只用 Windows 自带的编译器
+﻿# 重新打包 exe：改完 index.html、css 或 js 后运行一次。只用 Windows 自带的编译器
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot; $root = Split-Path $here; $lib = "$here\lib"; $ico = "$here\icon.ico"; $exe = "$root\皇国 万古帝域.exe"
 if (-not (Test-Path $ico)) {
@@ -19,10 +19,12 @@ if (-not (Test-Path $ico)) {
   foreach ($q in $pngs) { $w.Write([byte[]]$q[1]) }
   [IO.File]::WriteAllBytes($ico, $o.ToArray())
 }
+# css 和 js 里的每个文件都打包进去，资源名用相对路径，例如 js/main.js
+$web = Get-ChildItem "$root\css", "$root\js" -Recurse -File -Include *.css, *.js | ForEach-Object { "/res:$($_.FullName),$($_.FullName.Substring($root.Length + 1).Replace('\', '/'))" }
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $a = @('/nologo', '/utf8output', '/codepage:65001', '/target:winexe', '/platform:x64', '/optimize+', "/out:$exe", "/win32icon:$ico", "/win32manifest:$here\app.manifest",
   "/r:$lib\Microsoft.Web.WebView2.Core.dll", "/r:$lib\Microsoft.Web.WebView2.WinForms.dll", '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll',
-  "/res:$root\index.html,index.html") + ('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll' | ForEach-Object { "/res:$lib\$_,$_" }) + "$here\Program.cs"
+  "/res:$root\index.html,index.html") + $web + ('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll' | ForEach-Object { "/res:$lib\$_,$_" }) + "$here\Program.cs"
 # 游戏正开着时不能覆盖 exe：先把旧的挪到 desktop\old，下次打包再清掉
 $old = "$here\old"; if (Test-Path $old) { Remove-Item "$old\*.exe" -Force -ErrorAction SilentlyContinue }
 if (Test-Path $exe) { try { [IO.File]::Open($exe, 'Open', 'ReadWrite', 'None').Close() } catch { New-Item -ItemType Directory -Force $old | Out-Null; Move-Item $exe "$old\$(Get-Date -Format yyyyMMddHHmmss).exe" } }

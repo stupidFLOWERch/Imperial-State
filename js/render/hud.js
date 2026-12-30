@@ -1,0 +1,33 @@
+function plate(x, y, w, h) { // 对话框和提示共用的底板
+  g.beginPath(); g.roundRect(x, y, w, h, Math.min(22, h / 2)); g.fillStyle = `rgba(${TIP.bg},.88)`; g.fill(); g.strokeStyle = TIP.gold; g.lineWidth = 1.4; g.stroke();
+  const s = h > 60 ? 1.3 : .85; leafAt(x + 10, y + 5, -.5, s, '#8fb85c'); leafAt(x + 10, y + 5, -1.9, s * .8, '#6d9a4e'); leafAt(x + w - 10, y + h - 5, 2.6, s, '#8fb85c'); leafAt(x + w - 10, y + h - 5, 1.3, s * .8, '#6d9a4e');
+}
+function hud() { // 左上角先画到一张小图上，每秒更新 HUDS.fps 次，其余时间直接贴图
+  const w = 420, h = 140, z = S, id = Math.ceil(w * z) + 'x' + Math.ceil(h * z); let c = HU.c; if (!c || c.id !== id) { c = HU.c = document.createElement('canvas'); c.width = Math.ceil(w * z); c.height = Math.ceil(h * z); c.id = id; HU.at = -1; }
+  if (HU.at < 0 || T < HU.at || T - HU.at > 1 / HUDS.fps - .004) { HU.at = T; const main = g, line = OUT, ek = EDGE.k; g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.setTransform(z, 0, 0, z, 0, 0); OUT = HUDS.line; EDGE.k = ek * HUDS.k; try { hudArt(); } finally { g = main; OUT = line; EDGE.k = ek; } }
+  g.globalAlpha = HUDS.alpha; g.drawImage(c, 0, 0, c.width / z, c.height / z); g.globalAlpha = 1;
+}
+function hudArt() {
+  FL = false; g.lineCap = g.lineJoin = 'round'; const still = calm.matches; if (HU.hp > p.hp) for (let i = p.hp; i < HU.hp; i++) HU.lost[i] = T; if (p.en > HU.en) for (let i = HU.en; i < p.en; i++) HU.got[i] = T; if (save.coins > HU.coin) HU.ct = T; HU.hp = p.hp; HU.en = p.en; HU.coin = save.coins;
+  // 头像：表情跟着血量走
+  const ache = HU.lost.some((t) => T - t < .5 && T >= t), low = p.hp <= 1; g.save(); g.translate(66 + (ache && !still ? rnd(-2.5, 2.5) : 0), 70); el(0, 0, 41, 41, '#25404a', OUT, 9); if (low) glow(0, 0, 46, '#d8432f', .45 + Math.sin(T * 6) * .2); else glow(4, 14, 44, '#ffcf8a', .4);
+  g.save(); g.beginPath(); g.moveTo(-38, 0); g.arc(0, 0, 38, Math.PI, 0, true); g.lineTo(38, -70); g.lineTo(-38, -70); g.closePath(); g.clip(); g.scale(1.2, 1.2); vol('M-15 14Q-10 3 3 3Q17 3 21 14L22 34L-16 34Z', CLOAK, 0, 34, .3, 2.6); g.translate(0, 13); heroHead({ op: 0, k: p.k ?? 1, e: ache ? 'hurt' : p.heal || p.bloom > 0 || p.rest ? 'happy' : low ? 'worry' : Math.sin(T * 1.3) > .985 ? 'happy' : 'open', f: Math.sin(T * 2) }); g.restore();
+  // 头像外圈是收集到的光：两格一组，亮满一组就能回一次血
+  const seg = (i) => { const a = Math.PI + .42 - i * .6 - (i >> 1) * .19; return [a - .56, a]; }; g.lineCap = 'butt'; for (let i = 0; i < 6; i++) { const [a, b] = seg(i), on = i < p.en, rdy = p.en >= ((i >> 1) + 1) * 2, dt = T - (HU.got[i] ?? -9), fl = on && dt >= 0 && dt < .3 ? 1 - dt / .3 : 0; g.strokeStyle = OUT; g.lineWidth = 11.5; g.beginPath(); g.arc(0, 0, 42, a - .04, b + .04); g.stroke(); g.strokeStyle = on ? rdy ? '#fff0b4' : '#e3b661' : '#33454f'; g.lineWidth = 7 + fl * 6; g.beginPath(); g.arc(0, 0, 42, a, b); g.stroke(); if (on) { const m = (a + b) / 2; glow(Math.cos(m) * 42, Math.sin(m) * 42, rdy ? 22 : 14, '#ffd98c', (rdy ? .6 + Math.sin(T * 3) * .08 : .35) + fl * .4); } } g.lineCap = 'round'; g.restore();
+  // 藤枝和五盏灯泡
+  const ex = (HPM() - 5) * 42, vy = (x) => 38 + Math.sin((x - 108) / 34) * 3.5; for (const [c, w] of [[OUT, 6.4], ['#8a6a44', 3.8]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(106, 48); for (let x = 112; x <= 326 + ex; x += 8) g.lineTo(x, vy(x)); g.quadraticCurveTo(342 + ex, 34, 338 + ex, 24); g.stroke(); } for (const x of [156, 240, 322 + ex]) leafAt(x, vy(x) - 1, x === 240 ? -.2 : -.9, .85, '#8fb85c');
+  for (let i = 0; i < HPM(); i++) { const x = 134 + i * 42, on = i < p.hp && !(i === p.hp - 1 && p.pop > .4), dt = T - (HU.lost[i] ?? -9), pop = i === p.hp - 1 && p.pop > 0 && p.pop <= .4 ? 1 + Math.sin(p.pop / .4 * Math.PI) * .45 : 1, a = still ? 0 : Math.sin(T * 1.8 + i * .9) * .07 + (dt > 0 && dt < 1 ? Math.sin(dt * 24) * .35 * (1 - dt) : 0);
+    if (pop > 1) glow(x, vy(x) + 28, 30 + (pop - 1) * 70, '#ffd875', (pop - 1) * 1.5); bulb(on, x, vy(x) + 4, a, pop, low && on ? .65 + Math.sin(T * 9) * .3 : 1); if (!on && dt > 0 && dt < .55) { const k = dt / .55; g.globalAlpha = 1 - k; for (let n = 0; n < 6; n++) el(x + (hash(n + i) - .5) * 60 * k, vy(x) + 20 + (hash(n + 9) - .7) * 34 * k + 40 * k * k, 3 * (1 - k) + .6, 3 * (1 - k) + .6, n % 2 ? '#ffe9b4' : '#a9c4cc'); g.globalAlpha = 1; } }
+  const cs = T - HU.ct < .25 && T >= HU.ct ? 1.2 : 1; glow(136, 104, 20, '#ffd98c', .5); shard(136, 103, .95 * cs, .16); g.lineWidth = 3.8; g.strokeStyle = OUT; g.font = '600 24px ' + KAI; g.textAlign = 'left'; g.strokeText(save.coins, 154, 111); text(save.coins, 154, 111, 24, '#fff3d6', 'left');
+}
+function wrap(s, x, y, w, sz, c, lh, n = 1e4) { // 先排好整句再露出前 n 个字，英文按单词换行
+  g.font = '600 ' + sz + 'px ' + KAI; const L = ['']; for (const k of s.match(/[!-~’“”…]+ ?|[^]/g) || []) { if (L.at(-1) && g.measureText(L.at(-1) + k.trimEnd()).width > w) L.push(''); L[L.length - 1] += k; }
+  for (const l of L) { if (n <= 0) break; text(l.slice(0, n), x, y, sz, c, 'left'); n -= l.length; y += lh; }
+}
+function mapView() {
+  g.fillStyle = 'rgba(6,9,16,.78)'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.rotate(-.008); g.fillStyle = '#f3e7cd'; g.fillRect(-450, -240, 900, 480); g.strokeStyle = '#4a3b52'; g.lineWidth = 6; g.strokeRect(-450, -240, 900, 480); text('蜡笔地图', -410, -184, 40, '#4a3b52', 'left');
+  const k = 820 / 7700, X = (x) => (x + 1500) * k - 410, Y = (y) => (y - 900) * k * 1.7 + 70, cols = ['#a893d6', '#8fc49a', '#ee9db0', '#e8c26a'];
+  for (let i = 0; i < 4; i++) { const a = Math.max(-1500, ZONES[i].x), b = i < 3 ? ZONES[i + 1].x : 6200, x = X(a), w = X(b) - x; if (save.seen[i]) { g.save(); g.beginPath(); g.rect(x, -130, w, 260); g.clip(); g.strokeStyle = cols[i]; g.globalAlpha = .55; g.lineWidth = 9; for (let q = -300; q < w + 40; q += 15) { g.beginPath(); g.moveTo(x + q, 130); g.lineTo(x + q + 200, -130); g.stroke(); } g.globalAlpha = 1; g.fillStyle = '#4a3b52'; for (const s of SOLID) if (s[1] > 0) g.fillRect(X(s[0]), Y(s[1]), s[2] * k, s[3] < 200 ? 5 : 90); g.restore(); text(ZONES[i].n, x + w / 2, 172, i ? 26 : 20, '#4a3b52'); } else { g.setLineDash([8, 9]); g.strokeStyle = '#9a8b80'; g.lineWidth = 3; g.strokeRect(x + 4, -126, w - 8, 252); g.setLineDash([]); text('？', x + w / 2, 14, 40, '#6f6268'); } }
+  if (save.seen[1]) { el(X(270), Y(870), 8, 8, '#ee7e92', '#4a3b52', 3); } if (save.seen[3]) el(X(4680), Y(870), 8, 8, '#ee7e92', '#4a3b52', 3);
+  mapLost(X, Y, false); const y = Y(p.y) - 8 + Math.sin(T * 5) * 3; g.save(); g.translate(X(p.x), y + 12); g.scale(.62, .62); heroHead(); g.restore(); text('粉点：休息处    小精灵：你    按 {map} 关闭', 0, 216, 20, '#5c4c62'); g.restore();
+}
