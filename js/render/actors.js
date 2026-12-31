@@ -1,23 +1,27 @@
-// 月牙刀光：两头尖、靠近刀尖处最厚
+// 月牙刀光：白色弧光，两头尖、靠近刀尖处最厚，全用代码画
 function crescent(a, b, rx, ry, w, c) {
   if (b - a < .05) return; const N = 20; g.fillStyle = c; g.beginPath();
   for (let i = 0; i <= N; i++) { const q = lerp(a, b, i / N); g.lineTo(8 + Math.cos(q) * rx, Math.sin(q) * ry); }
   for (let i = N; i >= 0; i--) { const s = i / N, q = lerp(a, b, s), d = w * Math.sin(Math.PI * s ** 1.7); g.lineTo(8 + Math.cos(q) * (rx - d), Math.sin(q) * (ry - d * .55)); }
   g.closePath(); if (c === '#fff') { g.strokeStyle = 'rgba(20,34,54,.6)'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke(); } g.fill();
 }
+function drawEmber(b) { // 火光粒子：拖一小段尾巴，越烧越小、越暗红
+  const q = clamp(b.t / b.l, 0, 1); if (b.flash) { glow(b.x, b.y, b.r * (1.25 - q * .35), '#ff9a2e', q * .85); glow(b.x, b.y, b.r * .45, '#fff2c0', q * q); g.globalAlpha = 1; return; }
+  const c = EMBER[Math.min(3, Math.floor((1 - q) * 4))], r = b.r * (.35 + q * .65); glow(b.x, b.y, r * 5, '#ff8a26', q * .55); g.globalAlpha = Math.min(1, q * 2.2); g.strokeStyle = c; g.lineWidth = r * 1.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - b.vx * .028, b.y - b.vy * .028); g.stroke(); g.globalAlpha = 1;
+}
 function drawHero() { if (mode === 'menu' && title) return; // 主页面只有背景
  
   drawPrints();
   const fresh = T - p.hl < 1; if (p.bloom > 0 && !fresh) glow(p.x + 17, p.y + 26 - seatUp(), 160 - 180 * p.bloom, '#ffd98c', p.bloom * 1.8);
-  if (mode === 'dead' || (p.inv > 0 && mode === 'play' && Math.floor(T * 14) % 2)) return;
+  const H = heroOn(); if (mode === 'dead' && !H || (p.inv > 0 && (!H || p.inv < .95) && mode === 'play' && Math.floor(T * 14) % 2)) return;
   const np = p.np = napPose(); if (np && np.blade && !np.hang) { g.save(); g.translate(p.x + 88, p.y + 56); g.rotate(.06); needle(.4); g.restore(); }
-  const run = p.ground && Math.abs(p.vx) > 40, s = Math.sin(p.walk), sq = p.sq + (np ? Math.sin(T * 1.7) * .018 : 0); g.save(); const hop = p.sy > .01 ? ALTAR.seatY * p.sy + Math.sin(p.sy * Math.PI) * 9 : 0; g.translate(p.x + 17 + (p.heal ? rnd(-1.6, 1.6) * p.heal / .85 : 0), p.y + 60 - hop); g.scale(p.dir * (1 + sq), 1 - sq); if (p.dash > 0) { g.scale(1.25, .8); g.rotate(.15); } else if (p.atk > .07 && p.aim === 'side') { g.rotate(.13); g.scale(1.07, .95); } else if (run) g.rotate(.1); else if (!p.ground && !np) g.rotate(clamp(-p.vy / 930, -.4, 1) * .17 * (1 - (p.fw || 0)) + Math.sin(T * 2.4) * .13 * (p.fw || 0)); g.lineJoin = 'round';
-  if (np && np.lie <= .5) g.rotate(np.rot * .55);
-  heroBody(run, s); g.restore();
-  if (p.atk > 0) {
+  const run = p.ground && Math.abs(p.vx) > 40, s = Math.sin(p.walk), sq = p.sq * (H ? .4 : 1) + (np ? Math.sin(T * 1.7) * .018 : 0); g.save(); const hop = p.sy > .01 ? seatH() * p.sy + Math.sin(p.sy * Math.PI) * 9 : 0; g.translate(p.x + 17 + (p.heal ? rnd(-1.6, 1.6) * p.heal / .85 : 0), p.y + 60 - hop); g.scale(p.dir * (1 + sq), 1 - sq); if (p.dash > 0) { if (H) g.scale(1.12, .92); else { g.scale(1.25, .8); g.rotate(.15); } } else if (H && (p.ground || p.atk > 0)) {} else if (p.atk > .07 && p.aim === 'side') { g.rotate(.13); g.scale(1.07, .95); } else if (run) g.rotate(.1); else if (!p.ground && !np) g.rotate(clamp(-p.vy / 930, -.4, 1) * .17 * (1 - (p.fw || 0)) + Math.sin(T * 2.4) * .13 * (p.fw || 0)); g.lineJoin = 'round';
+  if (np && np.lie <= .5 && !H) g.rotate(np.rot * .55);
+  if (H) heroPic(run); else heroBody(run, s); g.restore();
+  if (p.atk > 0 && mode !== 'dead') {
     const u = .2 - p.atk, head = lerp(-1.75, 1.3, 1 - (1 - clamp(u / .04, 0, 1)) ** 3), tail = lerp(-1.75, 1.22, clamp((u - .035) / .1, 0, 1) ** 1.5), thin = 1 - clamp((u - .05) / .095, 0, 1) ** 2;
     g.save(); g.translate(p.x + 17, p.y + 28); if (p.aim === 'up') g.rotate(-Math.PI / 2); else if (p.aim === 'down') g.rotate(Math.PI / 2); else g.scale(p.dir, 1); if (p.sw) g.scale(1, -1); g.rotate(-.1);
-    const nx = Math.cos(head), ny = Math.sin(head); g.save(); g.translate(8 + nx * 24, ny * 18); g.rotate(Math.atan2(ny * 24, nx * 42)); g.scale(1.06, 1.06); needle(); g.restore();
+    const nx = Math.cos(head), ny = Math.sin(head); if (!H) { g.save(); g.translate(8 + nx * 24, ny * 18); g.rotate(Math.atan2(ny * 24, nx * 42)); g.scale(1.06, 1.06); needle(); g.restore(); } // 图没载入时，挥出去的残针在这里画
     if (thin > .02) { crescent(tail - .22, head, 104, 50, 38 * thin, 'rgba(255,190,84,.62)'); crescent(tail, head, 104, 50, 25 * thin, '#fff'); crescent(tail + .1, head - .06, 101, 48, 11 * thin, 'rgba(255,214,120,.8)'); }
     g.restore();
   }

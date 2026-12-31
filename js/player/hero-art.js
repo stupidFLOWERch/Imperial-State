@@ -58,6 +58,14 @@ function heroCurl(k, f, doze) { // 睡着：裹着披风蜷成一团，头枕在
 }
 const swing0 = () => lerp(-1.75, 1.3, 1 - (1 - clamp((.2 - p.atk) / .04, 0, 1)) ** 3);
 const grip = () => { const a = swing0(), x0 = 8 + Math.cos(a) * 19, y0 = Math.sin(a) * 14, x = x0 * .995 + y0 * .1, y = (y0 * .995 - x0 * .1) * (p.sw ? -1 : 1); return p.aim === 'up' ? [y, -32 - x] : p.aim === 'down' ? [-y, -32 + x] : [x, -32 + y]; }; // 挥针时手的位置
+function heroBits(cl, drift) { // 身上掉的光屑：乘风的花瓣、裂痕漏的光、跑步的光点
+  if (drift && Math.random() < .1) bits.push({ x: p.x + 17 + rnd(-30, 30), y: p.y + rnd(20, 44), vx: rnd(-60, 60), vy: rnd(60, 160), r: rnd(1.6, 3), t: 1, l: 1, c: Math.random() < .6 ? '#ffd98a' : '#fff3cf', petal: rnd(0, TAU) });
+  if (save.crack && Math.random() < .05) bits.push({ x: p.x + 17 + p.dir * 9 + rnd(-4, 4), y: p.y - 22 + rnd(-6, 4), vx: rnd(-26, 26), vy: rnd(-50, -20), r: rnd(1.2, 2.2), t: .8, l: .8, c: '#ffd98a' });
+  if (cl > 140 && Math.random() < .16) bits.push({ x: p.x + 17 - p.dir * 16 + rnd(-8, 8), y: p.y + rnd(0, 50), vx: -p.vx * .08, vy: rnd(-46, -12), r: rnd(1.2, 2.6), t: .7, l: .7, c: '#ffd98a' });
+}
+function windLights(w) { // 乘风时绕着转的三点光
+  if (p.wind > 0 || p.wf > .02) { const a = p.wf = lerp(p.wf || 0, p.wind > 0 ? w : 0, .1); g.save(); for (let i = 0; i < 3; i++) for (let n = 0; n < 7; n++) { const q = T * 3.4 + i * TAU / 3 - n * .13, z = Math.sin(q); g.globalAlpha = 1; const x = Math.cos(q) * 42, y = -22 + z * 8 + i * 5 - 5; if (!n) glow(x, y, 11, '#ffd875', .7 * a); g.globalAlpha = a * (1 - n / 7) * (z < 0 ? .3 : .9); el(x, y, 2.1 - n * .24, 2.1 - n * .24, '#fff3cf'); } g.restore(); }
+}
 function heroBody(run, s) { // 四肢是光，裹着一件金边旧斗篷，里面一件枯叶做的短衣。血越少越暗，跑起来会掉光屑
   p.ck = save.crack ? 1 : (p.ck || 0) < .01 ? 0 : lerp(p.ck, 0, .07);
   FL = false; g.lineCap = g.lineJoin = 'round'; let up = clamp(lerp(p.cv || 0, p.vy, .16) * .02, -8, 14); const cl = p.cl = lerp(p.cl || 0, Math.min(900, Math.abs(p.vx)), .14), cv = p.cv = lerp(p.cv || 0, p.vy, .16), np = p.np || {}, sit = np.sit || 0, sw = cl * .04, f = Math.sin(T * 8) * 1.2 + Math.sin(T * 13) * .6, hit = p.atk > .05, air = p.ground || np.e ? 0 : 1, fly = p.fl = lerp(p.fl || 0, air, .25), op = p.op = lerp(p.op || 0, p.bloom > 0 && T - p.hl > 1 ? 1 : 0, .16), k = p.k = lerp(p.k ?? 1, lightK(), .08);
@@ -66,9 +74,7 @@ function heroBody(run, s) { // 四肢是光，裹着一件金边旧斗篷，里�
   // 飘：乘风时斗篷像花一样整个撑开；从高处往下落时张开一半。w 是张开的程度
   const w = p.fw = lerp(p.fw || 0, !air || p.dash > 0 ? 0 : p.wind > 0 ? 1 : clamp((p.vy - 180) / 700, 0, .7), p.wind > 0 ? .1 : .16), sway = Math.sin(T * 2.4), drift = p.wind > 0 && w > .4; up = lerp(up, 9, w);
   const kn = p.kn = lerp(p.kn || 0, p.heal ? 1 : 0, p.heal ? .16 : .4), by = 8 * kn + (run ? -Math.abs(s) * 2.6 : np.e ? 11 * sit : Math.sin(T * 2.2) * .9 - .6), ha = kn > .05 ? .16 * kn : np.e ? np.nod : run ? -.05 : hit ? .05 : Math.sin(T * 1.1) * .03 - fly * .06, h = { e: np.e ? np.e : p.heal ? 'sleep' : p.bloom > 0 || T - p.hl < 1.3 ? 'happy' : p.inv > .75 ? 'hurt' : drift || Math.sin(T * 1.3) > .985 ? 'happy' : 'open', sw: sw * (1 - w), up, f, op, k, bud: -.35 * w, look: np.look || 0, ear: run1 * .32 + p.ho * .05 - fly * .12 };
-  if (mode === 'play' && drift && Math.random() < .1) bits.push({ x: p.x + 17 + rnd(-30, 30), y: p.y + rnd(20, 44), vx: rnd(-60, 60), vy: rnd(60, 160), r: rnd(1.6, 3), t: 1, l: 1, c: Math.random() < .6 ? '#ffd98a' : '#fff3cf', petal: rnd(0, TAU) });
-  if (mode === 'play' && save.crack && Math.random() < .05) bits.push({ x: p.x + 17 + p.dir * 9 + rnd(-4, 4), y: p.y - 22 + rnd(-6, 4), vx: rnd(-26, 26), vy: rnd(-50, -20), r: rnd(1.2, 2.2), t: .8, l: .8, c: '#ffd98a' });
-  if (mode === 'play' && cl > 140 && Math.random() < .16) bits.push({ x: p.x + 17 - p.dir * 16 + rnd(-8, 8), y: p.y + rnd(0, 50), vx: -p.vx * .08, vy: rnd(-46, -12), r: rnd(1.2, 2.6), t: .7, l: .7, c: '#ffd98a' });
+  if (mode === 'play') heroBits(cl, drift);
   // 腿：跑步时交替迈开；空中一条收起、一条拖在后面
   const legs = [[-5, 1], [6.4, -1]].map(([x, d]) => { const c = Math.cos(p.walk) * d; if (np.hang) return limb(x + 1, -14 + by, x + 7 + Math.sin(T * 1.8 + d) * 2.4, lerp(-2.6, 8, sit), 5.6, 3.6, -2 * sit); const fx = x + (run ? s * 15 * d : 0) + sit * (d > 0 ? 21 : 15) + (d > 0 ? -13 : 5) * fly, fy = -1.6 - (run ? Math.max(0, c) * 9 : 0) - (d > 0 ? 5 : 7) * fly; return limb(x + (run ? s * d * 2 : 0), -13 + by, lerp(fx, x * .5 + Math.sin(T * 2.4 - .8 + d * .5) * 3.4, w), lerp(fy, d > 0 ? 1 : -4, w) - 1.4, 5.8, 3.7, (run ? 1.6 : .4) + fly * 2.5 + sit * 2); });
   const fall = p.fd = lerp(p.fd || 0, air && !(p.wind > 0) && p.vy > 0 ? 1 : 0, .15), wx1 = lerp(.55, 1, w), hem = (x, y, i) => [x * wx1 - sw * .35, lerp(-14, y - fall * Math.abs(x) * .42, w) + Math.sin(T * 9 + i * 1.3) * 1.5 * w], tips = [[-40, -33], [-27, -12.5], [0, -7], [27, -12.5], [40, -33]].map(([x, y], i) => hem(x, y, i)), rim = [[-36, -43], [-51, -32], [-33, -23.5], [-33, -4], [-14, -12.5], [0, -1.5], [14, -12.5], [33, -4], [33, -23.5], [51, -32], [36, -43]].map(([x, y], i) => hem(x, y, i * .5).join(' '));
@@ -93,7 +99,7 @@ function heroBody(run, s) { // 四肢是光，裹着一件金边旧斗篷，里�
   vol(collar, HERO.cowl, -45, -31, .35, 1.8); hair('rgba(8,24,32,.42)', 1.4, [-8, -38, 8, 4], [12, -38, -6, 4]); hair('rgba(190,230,234,.32)', 1.4, [-10.4, -38, 3, 2.4]); el(3, -33.4, 3.5, 3.5, '#d9a94f', LINE, 1.6); el(2.4, -34, 1.6, 1.6, '#ffeab0'); if (kn > .3) lum(armF, k, ax - 3, ay - 2, 13); // 蓄力时两手拢在胸前
   g.save(); g.translate(1 - run1, -38 + p.ho * .5); g.rotate(ha); g.scale(1 - p.ho * .008, 1 + p.ho * .012); heroHead(h); g.restore(); if (hd) lum(armF, k, ax - 3, ay - 2, 13); g.restore();
   if (np.e && np.lie > 0) glow(0, -40, 90, '#fff0c0', np.lie * 1.5);
-  if (p.wind > 0 || p.wf > .02) { const a = p.wf = lerp(p.wf || 0, p.wind > 0 ? w : 0, .1); g.save(); for (let i = 0; i < 3; i++) for (let n = 0; n < 7; n++) { const q = T * 3.4 + i * TAU / 3 - n * .13, z = Math.sin(q); g.globalAlpha = 1; const x = Math.cos(q) * 42, y = -22 + z * 8 + i * 5 - 5; if (!n) glow(x, y, 11, '#ffd875', .7 * a); g.globalAlpha = a * (1 - n / 7) * (z < 0 ? .3 : .9); el(x, y, 2.1 - n * .24, 2.1 - n * .24, '#fff3cf'); } g.restore(); } // 绕着转的三点光
+  windLights(w);
 }
 function drawPrints() { // 走过的地方会亮一会儿
   for (const q of prints) { const a = clamp(q.t / (STEP.life * .6), 0, 1), r = STEP.life - q.t; g.save(); g.translate(q.x, q.y); glow(0, -1, 17, STEP.color, STEP.alpha * a); g.globalAlpha = a * .95; g.scale(q.d, 1); el(1, -.4, 6, 1.9, '#ffd77e'); el(-6.4, -.4, 2.3, 1.4, '#ffd77e'); el(1.4, -.7, 3.6, 1, '#fff6d6'); g.restore(); if (q.w) { g.globalAlpha = a * .5; el(q.x + Math.sin(r * 5 + q.x) * 4, q.y - 4 - r * 17, 1.4, 1.8, '#ffe2a0'); g.globalAlpha = 1; } }

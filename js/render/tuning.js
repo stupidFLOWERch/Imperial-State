@@ -9,7 +9,7 @@ const LIGHT = {
 };
 const DUST = { n: 34, colors: ['#FFD875', '#FFFDF2'], size: [1, 3], alpha: .8, life: 7, sway: 16, rise: 46 };              // 光尘：数量、颜色、直径、最亮透明度、一轮秒数、左右摆幅、上飘距离
 const STEP = { life: 1.8, max: 22, color: '#ffc45e', alpha: .5, air: .045, airLife: .7, splash: 4 };                                  // 足迹：停留秒数、最多几个、光晕颜色和浓度、空中每隔几秒掉一粒、那粒停留多久，splash 跑步每一脚溅起几点光
-const TIP = { bg: '18,20,23', alpha: .75, gold: '#C5A467', worn: '#6f5a36', text: '#efe6d2', key: '#f7f3ea', keyText: '#121417', radius: 8, size: 20, sub: .67, subColor: 'rgba(232,208,155,.7)', subGap: 5, font: "'Noto Serif SC','Source Han Serif SC','STZhongsong','Songti SC','SimSun',serif" };
+const TIP = { bg: '18,20,23', alpha: .75, gold: '#C5A467', worn: '#6f5a36', text: '#efe6d2', key: '#1b1b1d', keyText: '#ffe3a8', radius: 8, size: 20, sub: .67, subColor: 'rgba(232,208,155,.7)', subGap: 5, font: "'Noto Serif SC','Source Han Serif SC','STZhongsong','Songti SC','SimSun',serif" };
 const EDGE = { k: .76, haze: 'rgba(122,144,148,.1)' };                                                                     // 描边粗细的倍率；盖在石头和旗帜上的薄雾
 // TIP.sub：副标题是主标题的几倍大（.67 = 小 33%）；subColor 副标题颜色，最后一个数是透明度；subGap 两行的间距
 

@@ -7,7 +7,7 @@ function restStep(dt) {
   p.rg = 1; if (p.hp < HPM()) { p.hp++; p.pop = .4; const f = 392 * 2 ** ([0, 2, 4, 7, 9][q.n % 5] / 12); sfx(f, f, .7, 'sine', .1); sfx(f * 2, f * 2, .4, 'sine', .025); } else { p.en++; sfx(660, 700, .22, 'sine', .045); }
   for (let i = 0; i < 4; i++) bits.push({ x: x + rnd(-14, 14), y: y - 6 + rnd(-10, 10), vx: rnd(-45, 45), vy: rnd(-120, -50), r: rnd(1.3, 2.3), t: rnd(.6, 1), l: 1, c: i % 2 ? '#ffd27a' : '#fff3cf', petal: rnd(0, TAU) }); q.n++; q.t = MEND.gap;
 }
-const seatUp = () => ALTAR.seatY * (p.sy || 0); // 坐在长椅上时，身子比脚下高多少
+const seatUp = () => seatH() * (p.sy || 0); // 坐在长椅上时，身子比脚下高多少
 function restLight() { // 画在小精灵身后：灯里的光化成光丝，流进头上的花苞；身边一圈暖光，每亮一盏就柔柔地胀一下
   const s = p.sit, k = p.rk || 0, u = p.rg || 0, f = T - (p.fin ?? -9), hx = p.x + 17, hy = p.y + 7 - seatUp(); if (!s || k < .01 && f > 1.3) return; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   glow(hx, hy + 18, 82 + u * 20, '#ffb95a', (MEND.aura * (.85 + Math.sin(T * 2.4) * .15) + MEND.pulse * u) * k); glow(hx, hy - 4, 40 + u * 12, '#ffc878', (MEND.aura + MEND.pulse * u) * .8 * k);

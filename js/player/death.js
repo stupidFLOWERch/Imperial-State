@@ -26,7 +26,6 @@ function drawLost() {
   for (let i = 0; i < n; i++) { const u = i - (n - 1) / 2; shard(l.x + u * 17, l.y - 20 - (i % 2 ? 14 : 0) + Math.sin(T * 2.2 + i * 1.7) * 4, .95, u * .22 + Math.sin(T * 1.3 + i) * .12); }
   for (let i = 0; i < 3; i++) { const q = (T * .4 + i / 3) % 1; g.globalAlpha = 1 - q; el(l.x + Math.sin(T * 2 + i * 2) * 12, l.y - 40 - q * 80, 2.6, 2.6, '#ffe9b4'); g.globalAlpha = 1; }
 }
-const mapLost = (X, Y, w) => { const l = save.lost; if (!l || l.x > 9000 !== w) return; const x = X(l.x), y = Y(l.y) - 14 + Math.sin(T * 4) * 2; glow(x, y, 26, '#ff9d3c', .7); shard(x, y, 1.1); text('亮点：散落的光屑', 410, -190, 20, '#5c4c62', 'right'); };
 
 function hurt(fromX, pit) {
   if (p.inv > 0 && !pit) return; if (mode !== 'play') return;
