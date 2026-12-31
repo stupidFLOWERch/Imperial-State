@@ -12,9 +12,10 @@
 |---|---|
 | `js/core` | 画布、选项、翻译、输入、声音、手感、状态、每一步 |
 | `js/player` | 主角：移动攻击、回血、休息、死亡、造型 |
-| `js/enemies` | 旧四段的小怪和骑士狗 |
+| `js/enemies` | 旧四段的小怪 |
 | `js/world` | 旧四段的关卡、互动和对话 |
 | `js/wasteland` | 九天荒原：地图、敌人、战兽、对白、画面 |
+| `js/camp` | 圣卫军营：地图、机关、守军、骑士狗、画面 |
 | `js/render` | 通用画法、界面、光照、微调参数、每帧画面 |
 | `js/ui` | 主页面和暂停菜单 |
 | `js/main.js` | 读存档、开始循环，必须最后加载 |
@@ -41,9 +42,17 @@
 | `SOLID` `SPIKE` `FLOWER` | `world/level.js` | 地面和平台、尖刺、弹跳花 |
 | `USE` `BENCH` `ZONES` | `world/level.js` | 可互动的东西、休息点、区域名称和配色 |
 | `spawn` `populate` | `core/state.js` | 重生、放置小怪和 Boss |
+| `refill` `backStep` | `core/state.js` | 休息时补回被打倒的小怪：活着的不动，要补的等离开画面才出现 |
 | `hero` `slash` | `player/hero.js` | 主角移动和回血、攻击判定 |
 | `enemies` | `enemies/foes.js` | 小怪行为 |
-| `choose` `bossStep` `beat` | `enemies/knight-dog.js` | 骑士狗（代码里叫气死狗）选招、出招、被打败 |
+| `choose` `bossStep` `knightHit` `beat` | `camp/knight.js` | 骑士狗选招、出招、挨打、被打败；场地是 `AL`～`AR`，地面高度是 `KY` |
+| `CSOLID` `TURRET` `GRATE` `CRACK` `ELEV` | `camp/map.js` | 军营的平台、连弩、铁栅、裂墙、升降梯；`csolids` 是会变的（铁闸、吊桥、裂墙、升降梯） |
+| `campStep` `CROOMS` | `camp/step.js` | 军营每一步、地图上的房间 |
+| `campFoes` `campFoe` `houndBlock` | `camp/foes.js` | 守军的摆放、行为；盾犬目前没有放进地图 |
+| `flyChase` | `wasteland/foes.js` | 蜂兵和猫头鹰共用的飞行追人，参数是速度和看见的距离 |
+| `RAMPART` `CSET` `pave` | `camp/paint.js` | 不会动的城墙塔楼、帐篷旗帜、石板地，画进场景贴图 |
+| `campProps` `campMap` `campBack` | `camp/scene.js` `camp/background.js` | 会动的机关和火把、军营地图、暮色远景 |
+| `campDrawFoe` `drawBoss` | `camp/foe-art.js` `camp/knight-art.js` | 守军和骑士狗的造型 |
 | `ELDER` `REST` `LINES` | `wasteland/story.js` `world/mutter.js` | 婆婆按 E 的对白；以 `>` 开头的句子是小精灵说的 |
 | `MUTTER` | `world/mutter.js` | 婆婆路过时的自言自语；`mutterStep` 在路过时自动播放，不暂停游戏 |
 | `interact` | `world/interact.js` | 按 E 的互动 |
@@ -54,7 +63,7 @@
 | `wildSpawn` `wildFoe` `beastStep` | `wasteland/foes.js` `wasteland/beast.js` | 荒原的敌人摆放、行为、荒原战兽 |
 | `wildStep` `wildProps` | `wasteland/step.js` `wasteland/scene.js` | 荒原每一步、场景 |
 | `wildMap` `mapView` `peekMap` | `render/map-view.js` | 地图界面。`M` 打开会暂停（`mode` 是 `map`）；按住 `Tab` 由 `peekMap` 半透明叠在游戏上，不暂停，透明度是 `PEEK`。荒原的房间写在 `ROOMS`，改关卡布局时要一起改；石框和图标在 `assets/map/` |
-| `paintWorld` `chunk` | `wasteland/terrain.js` | 荒原的石头、苔藓和遗迹：按 480 见方画好存起来；`prebuild` 先画主角附近的，走远的丢掉，占用约 130 MB |
+| `paintWorld` `chunk` | `wasteland/terrain.js` | 荒原的石头、苔藓和遗迹：按 480 见方画好存起来；`prebuild` 先画主角附近的，走远的丢掉；一块要画几十毫秒，所以分成很多小步，每帧最多花 `BUILD` 毫秒，免得跑图时卡，占用约 130 MB |
 | `wildBack` `wildFog` | `wasteland/background.js` | 荒原远景、飘动的雾 |
 | `pic` `setPic` | `render/art.js` | 载入 `assets/wasteland/` 里的图片：远景、祭坛、灯（灭 / 亮）、烽火台、二段跳祭台、拱门、石柱、石墙材质、木刺、锯刃、箭矢机关、脆弱地板、薄石台、移动石台。图没载入时自动用回代码画的版本 |
 | `DECO` `RELIC` `BACKW` | `wasteland/terrain.js` | 遗迹、战场遗物、后墙的位置 |
@@ -69,9 +78,10 @@
 | `altar` `ignite` `altarStep` | `wasteland/altar.js` | 存档点祭坛：画法、点亮、坐下休息。`ALTARS` 是三种石座配色，`ALTAR` 是大小、亮度和坐的位置 |
 | `beacon` `torchFlame` | `wasteland/props-art.js` | 石柱火炬：背景墙、石柱、草尖的反光，火焰和火星。参数是 `TORCH` 和 `LIGHT.torch` |
 | `rimFoe` | `render/actors.js` | 敌人的冷色轮廓光，攻击前摇时加强。参数是 `FOERIM` |
-| `ceiling` `stake` `contact` | `wasteland/paint.js` | 地下岩顶、木刺、小道具接触阴影，都画进场景贴图。参数是 `CEIL` `PROP` |
+| `ceiling` `cliff` `stake` `contact` | `wasteland/paint.js` | 地下岩顶、挡路的墙边（只画露在外面的侧面，参数是 `CLIFF`）、木刺、小道具接触阴影，都画进场景贴图。参数是 `CEIL` `PROP` |
 | `healBack` `healFront` `healLink` | `player/heal.js` | 按住 F 回血的灯花、光纹、飞向灯泡的光丝，参数是 `HEAL`；`p.hl` 是上次回血的时刻 |
 | `restLight` `restFront` | `player/rest.js` `player/heal.js` | 灯盏旁回血的光丝和光晕，参数是 `MEND` |
+| `seatStep` `seatFrame` | `wasteland/altar.js` `player/hero-pic.js` | 坐上长椅、起身、打盹：前者算进度（参数是 `SEAT`），后者按进度挑主角的图 |
 | `altarRoot` | `wasteland/altar.js` | 石座底部的接触阴影和压在前面的草叶，参数是 `ROOT` |
 | `tipCard` | `render/tips.js` | 主副双行的提示框，参数是 `TIP.sub` `TIP.subColor` |
 | `frontPlant` | `wasteland/background.js` | 最前景的虚焦植物，只模糊一次，存成贴图 |
@@ -86,7 +96,7 @@
 
 ## 坐标
 
-画面高度固定 720，宽度随窗口在 960–1600 之间变化。`x` 向右变大，`y` 向下变大，主要地面在 `y = 900`。平台写成 `[x, y, 宽, 高]`。九天荒原放在 `x = 10000` 以后，由 `wild()` 判断是否在荒原。
+画面高度固定 720，宽度随窗口在 960–1600 之间变化。`x` 向右变大，`y` 向下变大，主要地面在 `y = 900`。平台写成 `[x, y, 宽, 高]`。九天荒原放在 `x = 10000` 以后，由 `wild()` 判断；军营放在 `x = 26000` 以后，由 `camp()` 判断，这时 `wild()` 也是真的，因为两张图共用同一套画法和机关。
 
 ## 调手感
 
@@ -113,7 +123,7 @@
 | 重力 | 2400，下落最快 1000 |
 | 冲刺 | 速度 900，持续 0.18 秒，冷却 0.5 秒 |
 | 攻击 | 动作 0.2 秒，间隔 0.31 秒 |
-| 受伤后无敌 | 1.3 秒 |
+| 受伤后无敌 | 1.3 秒；这段时间掉进地刺或深坑只送回安全处，不扣血，之后至少还有 0.5 秒保护 |
 | 离开平台后仍可起跳 | 0.09 秒 |
 | 提前按跳 / 攻击仍有效 | 0.12 / 0.14 秒 |
 
@@ -139,22 +149,26 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 
 | 字段 | 内容 |
 |---|---|
-| `bench` | 上次的休息点：`wake`、`lamp1`、`ring`、`deep`、`gate`、`hut`、`lamp` |
+| `bench` | 上次的休息点：`wake`、`lamp1`、`ring`、`deep`、`gate`、`hut`、`lamp`，军营是 `camp1`～`camp3` |
 | `lamps` | 点亮过的灯盏，名字同上；`lamp1` 看 `lit` |
 | `dash` / `dj` | 是否获得冲刺 / 二段跳 |
 | `lit` | 第一盏灯是否亮了 |
 | `beast` | 是否打败荒原战兽 |
 | `cells` | 荒原地图去过的格子 |
-| `rooms` | 荒原地图去过的房间；没有它的旧存档用 `cells` 推算 |
+| `rooms` | 荒原和军营去过的房间（军营的以 `c-` 开头）；没有它的旧存档用 `cells` 推算 |
 | `got` | 拿过的光屑瓶，按 `JAR` 里的顺序记；新瓶子只能加在最后 |
 | `fa` / `fb` | 地底 / 天上的烽火台是否亮了 |
+| `nap` | 睡着的战兽看过几段 |
 | `bulb` | 是否拿到新灯泡（血量上限 6） |
 | `mv` | 地图版本；没有它的旧存档，掉在斗技场一带的光屑会移到新位置 |
 | `boss` | 是否打败骑士狗 |
+| `kn` / `letter` | 和睡着的骑士狗说过几次话 / 是否看过信 |
+| `gate` | 军营的吊桥是否放下 |
+| `walls` | 撞开的裂墙 |
 | `coins` | 身上的光屑数量 |
 | `lost` | 死亡时掉的那一堆：位置和数量；没有就是空 |
 | `crack` | 小精灵现在是不是裂开的样子 |
-| `seen` | 五个区域是否去过 |
+| `seen` | 六个区域是否去过，军营是最后一个 |
 
 选项另外存在 `forest-sprite-opt`，开始新游戏不会清掉。
 
@@ -166,9 +180,9 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 
 - 捡到光屑不会马上保存，要等到休息、进入新区域、打败 Boss 或拿到冲刺时才一起保存。
 - 触屏操作、不同浏览器和低配电脑还没有测试。
-- 荒原以外的地名和台词还是旧版，要改的内容见[需求](requirements.md#路线)。
+- 荒原和军营以外的地名和台词还是旧版，要改的内容见[需求](requirements.md#路线)。
 - 区域判断只看左右位置（`zoneAt`），做上下相连的地图前要先改。
-- 新画风只用在九天荒原和主角身上，旧区域仍是剪影画法。
+- 新画风只用在九天荒原、圣卫军营和主角身上，旧区域仍是剪影画法。
 - 各个 `js` 文件共用全局变量，还没有真正互相隔离。
 
 ## 检查清单
@@ -176,9 +190,9 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 每次改动后至少确认：
 
 1. 从荒原醒来，拿到二段跳，打败荒原战兽，走到出口。
-2. 从荒原出口走到皇城，不用冲刺也过得去。
+2. 从荒原出口走进军营，拿到圣辉冲刺，打败骑士狗，走到皇城。
 3. 向前、向上、空中向下三种攻击都能打中。
 4. 回血成功扣 2 格光；中途松手或被打中不扣。
-5. 骑士狗能打赢，打完有对话和冲刺光团。
+5. 骑士狗能打赢，打完有对话，右边的门打开。
 6. 有冲刺能过裂口，到达结尾画面。
 7. 死亡后回到休息点；刷新页面后进度还在。

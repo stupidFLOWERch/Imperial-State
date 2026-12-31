@@ -4,7 +4,7 @@ function foeEye(x, y, r, mad, o = {}) { // 圆眼睛：眼白、深色瞳孔、�
   if (o.brow !== 0) hair(OUT, o.lw || 3.4, [x - w * 1.25, y - r * (o.far ? .75 : 1.25), w * 2.4, r * (o.far ? -.35 : .75)]);
 }
 function wildDrawFoe(e) {
-  FL = e.fl > 0; g.scale(e.dir, 1); g.lineCap = g.lineJoin = 'round'; const F = FOE;
+  FL = e.fl > 0; if (CKIND[e.k]) { campDrawFoe(e); FL = false; return; } g.scale(e.dir, 1); g.lineCap = g.lineJoin = 'round'; const F = FOE;
   if (e.k === 'boar') { // 荒原野猪：圆背、骨板头盔、小独角，屁股上一块红皮。e.v 是长耳朵的那一种
     const d = e.s === 'dizzy', ro = e.s === 'roll', ph = e.t * (ro ? 26 : 9), st = e.vx ? 1 : 0, hare = e.v; if (e.s === 'wind') { g.translate(rnd(-1.5, 1.5) - 9, 4); g.scale(1.1, .88); } else if (ro) { g.translate(4, -Math.abs(Math.sin(ph)) * 5); g.rotate(Math.sin(ph) * .06 + .05); g.scale(1.1, .94); } else g.scale(1, 1 + Math.sin(e.t * 3) * .02);
     const leg = (x, o, c) => { const a = Math.sin(ph + o) * (ro ? 12 : 5) * st; g.save(); g.translate(x + a * .5, 8 - Math.max(0, Math.cos(ph + o)) * 3 * st); g.rotate(-a * .04); vol('M-7 -8Q-9 6 -8 13Q0 16 9 13Q9 5 7 -8Z', c, -8, 15, .45, 2.8); if (!FL) hair('rgba(20,14,20,.6)', 1.6, [-3, 10, 0, 3], [2, 10, 0, 3]); g.restore(); };

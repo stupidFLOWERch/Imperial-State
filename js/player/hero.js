@@ -11,8 +11,11 @@ function faintStep(dt) {
   if (p.wake >= WAKE) { p.faint = false; p.woke = T; p.lock = 0; p.sq = .12; }
 }
 function napPose() { // 睡着 → 动一动 → 坐起 → 左看右看 → 站起来
-  if (p.sit && p.zt > HERO.doze && p.sy > .95) return { lie: 1, sit: 1, hang: 1, blade: true, doze: true, rot: 0, e: 'sleep', nod: 0 };
-  if (p.sit) return { lie: 0, sit: p.sy, hang: 1, blade: true, rot: 0, e: p.rest || Math.sin(T * .5) > -.2 ? 'happy' : 'open', nod: Math.sin(T * 1.1) * .035 }; if (!p.faint) return null; const u = p.wake, e = (a, b) => { const q = clamp((u - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, G = GETUP, up = e(...G.sit), st = e(...G.stand), lie = 1 - up, look = p.dir * (-e(...G.left) + 2 * e(...G.right) - e(...G.back)), mid = (G.right[0] + G.right[1]) / 2;
+  if (p.sit && p.sit.on || p.sy > .01) { const z = p.dz || 0, y = p.sy || 0, up = p.sit ? 1 : 0;
+    if (z >= .5) { const r = (1 - z) * 2; return { lie: 1, sit: 1, hang: 1, blade: true, doze: true, rot: 0, e: 'sleep', nod: 0, sq: -.16 * r * r }; }
+    const r = (z * 2) ** 2, lean = up * (p.sp < SEAT.crouch ? .2 * p.sp / SEAT.crouch : .2 * (1 - Math.min(1, y * 1.6))); // 微蹲时身子往前倾，坐上去就坐直
+    return { lie: 0, sit: y, hang: 1, blade: y > .5, rot: (lean + r * .42) / .55, sq: (p.sz || 0) + r * .2, e: z > 0 ? 'sleep' : up && y > .9 && (p.rest || Math.sin(T * .5) > -.2) ? 'happy' : 'open', nod: Math.sin(T * 1.1) * .035 * y + r * .2 - (p.sz || 0) * .5 }; }
+  if (!p.faint) return null; const u = p.wake, e = (a, b) => { const q = clamp((u - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, G = GETUP, up = e(...G.sit), st = e(...G.stand), lie = 1 - up, look = p.dir * (-e(...G.left) + 2 * e(...G.right) - e(...G.back)), mid = (G.right[0] + G.right[1]) / 2;
   return { lie, sit: up * (1 - st), blade: st < .5, rot: -1.15 * lie + (u > 0 && u < .5 ? Math.sin(u * 44) * .05 : 0) - .1 * up * (1 - st), look, e: u < G.sit[1] + .05 || Math.abs(u - mid) < .06 ? 'sleep' : 'open', nod: look * .07 + up * (1 - st) * Math.sin(u * 2.4) * .02 };
 }
 function stepOn(...xs) { // 在脚下留一个发光的足迹；移动石台上不留
@@ -55,16 +58,9 @@ function hero(dt) {
 function slashBox() { const c = p.x + 17; return p.aim === 'up' ? { x: c - 48, y: p.y - 78, w: 96, h: 92 } : p.aim === 'down' ? { x: c - 48, y: p.y + 40, w: 96, h: 86 } : { x: p.dir > 0 ? c : c - 104, y: p.y - 6, w: 104, h: 66 }; }
 function slash() {
   const b = slashBox(), pogo = () => { if (p.aim === 'down') { p.vy = -700; p.air = p.dj = true; p.jumping = false; } else if (p.aim === 'side') p.vx = -p.dir * 230; };
-  if (wild()) { cutShots(b); beastHit(b, pogo); }
+  if (wild()) { cutShots(b); if (camp()) { knightHit(b, pogo); campSlash(b); } else beastHit(b, pogo); }
   for (const e of foes) if (!p.hit.has(e) && hitR(b, e)) { p.hit.add(e); if (shellBlock(e)) continue; if (e.k === 'jar') { e.hp = 0; save.got.push(e.id); store(); drop(e.x + 18, e.y, 6); } pogo(); e.hp--; e.fl = .14; e.kb = p.aim === 'side' ? p.dir * FEEL.knock : 0; if (e.k === 'fly') e.vy = p.aim === 'up' ? -260 : p.aim === 'down' ? 260 : 0; if (e.k === 'turtle') { e.s = 'shell'; e.t = 0; } else if (['wind', 'roll', 'aim', 'sting', 'throw'].includes(e.s)) { e.s = 'walk'; e.t = .3; e.cd = .6; } gain(); impact(e.x + e.w / 2, e.y + e.h / 2, e.hp <= 0 ? 'kill' : 'hit'); if (e.hp <= 0) { puff(e.x + 27, e.y + 23, 14, '#c9aee0', 240, .55); drop(e.x + 20, e.y, 4); sfx(120, 45, .28, 'triangle', .16); } }
   foes = foes.filter((e) => e.hp > 0);
-  if (boss.s !== 'sleep' && boss.s !== 'wait' && !p.hit.has(boss) && hitR(b, boss)) {
-    p.hit.add(boss); const front = Math.sign(p.x + 17 - (boss.x + 48)) === boss.dir;
-    if (boss.s === 'intro') return;
-    if (boss.s === 'guard' && front && p.aim === 'side') { p.vx = -p.dir * 430; p.lock = .14; impact(boss.x + 48 + boss.dir * 56, p.y + 25, 'block'); if (!boss.tip) { boss.tip = true; say('盾牌挡住了！绕到背后，或从头上下劈'); } return; }
-    pogo(); boss.hp--; boss.fl = .12; boss.rec = p.aim === 'side' ? p.dir * 12 : 0; gain(); impact(clamp(b.x + b.w / 2, boss.x + 10, boss.x + 86), clamp(b.y + b.h / 2, boss.y + 5, boss.y + 95), boss.hp <= 0 ? 'last' : 'boss');
-    if (boss.hp <= 0) beat(); else if (!boss.rage && boss.hp <= 11) { boss.rage = true; set('rage', 1.1); boss.vx = 0; sfx(140, 320, .8, 'sawtooth', .1); jolt(14); }
-  }
   if (p.aim === 'down' && !p.hit.has('spike') && SPIKE.some((s) => hitR(b, R(s)))) { p.hit.add('spike'); pogo(); sfx(420, 300, .13, 'triangle', .1); }
 }
 let motes = []; // 打中敌人，光会飞回小精灵身上

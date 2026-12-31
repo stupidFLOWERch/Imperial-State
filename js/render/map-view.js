@@ -7,7 +7,7 @@ let mapT = 0, peeking = false, peekCv = null; // mapT：地图打开的时间
 function peekMap() { // 按住 Tab：游戏不停，地图半透明叠在上面。先画到另一张画布，再整张调淡
   if (!peekCv) peekCv = document.createElement('canvas'); if (peekCv.width !== cv.width || peekCv.height !== cv.height) { peekCv.width = cv.width; peekCv.height = cv.height; }
   const G = g, q = peekCv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, peekCv.width, peekCv.height); q.setTransform(S, 0, 0, S, 0, 0);
-  g = q; peeking = true; try { if (wild()) wildMap(); else mapView(); } finally { g = G; peeking = false; }
+  g = q; peeking = true; try { if (camp()) campMap(); else if (wild()) wildMap(); else mapView(); } finally { g = G; peeking = false; }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = PEEK * clamp((T - mapT) / .12, 0, 1); g.drawImage(peekCv, 0, 0); g.restore();
 }
 // 荒原的房间：[编号, 矩形...]，矩形是 左, 上, 右, 下，用荒原内部坐标。改关卡布局时这里也要跟着改；hide 是还没发现就不画的地方
@@ -56,10 +56,10 @@ function mapFrame(name, desc, legend, body) { // 石框、标题、右边的说�
   g.restore();
 }
 const LEG = [[MAPC.now + ' #f6f3b8', '所在区域'], [MAPC.on + ' ' + MAPC.line, '已探索区域'], [MAPC.off + ' ' + MAPC.offLine, '未探索区域'], ['hero', '当前位置'], ['boss', '区域 Boss'], ['rest', '休息点']];
-const mapShard = (X, Y) => { const l = save.lost; if (l && l.x > 9000 === wild()) { glow(X(l.x), Y(l.y - 40), 30, '#ff9d3c', .8); shard(X(l.x), Y(l.y - 40) + Math.sin(T * 4) * 2, 1.2); } };
+const mapShard = (X, Y) => { const l = save.lost; if (l && zoneAt(l.x) >= 4 === wild() && l.x > 25000 === camp()) { glow(X(l.x), Y(l.y - 40), 30, '#ff9d3c', .8); shard(X(l.x), Y(l.y - 40) + Math.sin(T * 4) * 2, 1.2); } };
 function wildMap() {
   roomStep(); const X = (x) => 268 + (x - WX) * .0621, Y = (y) => 248 + (y + 700) * .152, has = (k) => save.rooms.includes(k), px = p.x + 17 - WX, py = p.y + 30, far = (r) => Math.min(...r.r.map((a) => Math.hypot(Math.max(a[0] - px, 0, px - a[2]), Math.max(a[1] - py, 0, py - a[3])))), vis = ROOMS.filter((r) => !r.hide || !r.hide()), cur = vis.reduce((a, b) => far(b) < far(a) ? b : a);
-  const legend = [...LEG, ['power', '能力获取点'], ['fire', '烽火台'], ['item', '重要物品'], ['door', '隐藏通道'], ['exit', '区域出口']]; if (save.lost && save.lost.x > 9000) legend.push(['shard', '散落的光屑']);
+  const legend = [...LEG, ['power', '能力获取点'], ['fire', '烽火台'], ['item', '重要物品'], ['door', '隐藏通道'], ['exit', '区域出口']]; if (save.lost && save.lost.x > 9000 && save.lost.x < 25000) legend.push(['shard', '散落的光屑']);
   mapFrame('九天荒原', '曾是连接万古帝域与四方兽族的广袤荒原，如今残垣遍野，古战迹与风化巨碑散落，草木复生，仍能感受到昔日大战的余威。', legend, () => {
     mapRooms(vis.map((r) => ({ r: r.r.map((a) => [a[0] + WX, a[1], a[2] + WX, a[3]]), seen: has(r.k), now: r === cur })), X, Y, WSOLID); const at = (k, id, x, y, s = .72) => has(k) && mapIcon(id, X(x + WX), Y(y), s);
     at('start', 'rest', 640, 775); at('ring', 'rest', 3440, 430); at('east', 'rest', 5080, 1840); at('gate', 'rest', 9900, 180); if (!save.dj) at('shrine', 'power', 5400, 730, .78); at('beacon', save.fa ? 'fire' : 'fire0', 330, 1830, .8); at('sky1', save.fb ? 'fire' : 'fire0', 2590, -580, .8);
@@ -70,5 +70,5 @@ function mapView() { // 永夜裂口到光明皇城：四个区域横着排开
   const X = (x) => 268 + (x + 1500) * .1, Y = (y) => 470 + (y - 700) * .3, z = Math.min(3, zoneAt(p.x)), rooms = [0, 1, 2, 3].map((i) => ({ r: [[Math.max(-1500, ZONES[i].x), 480, i < 3 ? ZONES[i + 1].x : 6200, 900]], seen: !!save.seen[i], now: i === z }));
   const legend = [...LEG, ['exit', '区域出口']]; if (save.lost && save.lost.x < 9000) legend.push(['shard', '散落的光屑']);
   mapFrame(ZONES[z].n, ZONES[z].s, legend, () => { mapRooms(rooms, X, Y, SOLID.filter((s) => s[0] < 9000 && s[1] > 480)); for (let i = 0; i < 4; i++) { const a = rooms[i].r[0]; text(save.seen[i] ? ZONES[i].n : '？', (X(a[0]) + X(a[2])) / 2, Y(900) + 40, 22, save.seen[i] ? MAPC.cream : '#8d83a0'); }
-    if (save.seen[1]) { mapIcon('rest', X(270), Y(690), .72); mapIcon('exit', X(-455), Y(560), .6); } if (save.seen[3]) { mapIcon('rest', X(4680), Y(690), .72); mapIcon('boss', X(5460), Y(690), .95); } mapShard(X, Y); mapHero(X(p.x + 17), Y(p.y + 10), .55); });
+    if (save.seen[1]) { mapIcon('rest', X(270), Y(690), .72); mapIcon('exit', X(-455), Y(560), .6); } if (save.seen[3]) { mapIcon('rest', X(4680), Y(690), .72); mapIcon('exit', X(4545), Y(560), .6); } mapShard(X, Y); mapHero(X(p.x + 17), Y(p.y + 10), .55); });
 }

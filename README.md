@@ -99,14 +99,14 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 
 ### 默认操作
 
-建议用键盘和鼠标，按键可以在游戏里改。
+建议用键盘和鼠标，按键（包括鼠标键）可以在游戏里改。
 
 | 动作 | 按键 |
 |---|---|
 | 移动 | `A` `D` 或方向键 |
 | 跳跃 | `空格` 或 `K`，按得越久跳得越高 |
 | 攻击 | 鼠标左键、`J` 或 `X`；加 `W` 向上砍，空中加 `S` 向下劈 |
-| 冲刺（获得后） | `L`、`Shift` 或 `C` |
+| 冲刺（获得后） | 鼠标右键、`L`、`Shift` 或 `C` |
 | 回血 | 按住 `F` |
 | 互动 | `E` |
 | 地图 | `M` 打开或关闭，按住 `Tab` 边走边看（不暂停） |
@@ -119,4 +119,5 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 | [需求](docs/requirements.md) | 要做什么、做到哪里、怎样算完成 |
 | [游戏设计](docs/game-design.md) | 四幕剧情、Boss、十三区地图、能力，以及待决定的问题 |
 | [地图一：九天荒原](docs/map-01-wasteland.md) | 布局图、路线、机关、敌人、区域 Boss |
+| [地图二：圣卫军营](docs/map-02-holy-camp.md) | 路线、机关、守军、骑士狗 |
 | [技术说明](docs/technical.md) | 代码结构、手感参数、存档、已知限制 |

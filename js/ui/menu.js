@@ -18,7 +18,7 @@ const VIEWS = {
   set: () => { const full = HOST || document.fullscreenEnabled, seg = (a, now, L) => `<span class="seg">${L.map(([v, s]) => btn(a, s, { v, on: String(v) === String(now), c: 'chip' })).join('')}</span>`, bar = (k, s) => `<label class="row"><span>${tr(s)}</span><input type="range" min="0" max="100" step="10" value="${opt[k]}" style="--v:${opt[k]}%" data-r="${k}"><output>${opt[k]}</output></label>`;
     return bar('vol', '音量') + bar('shake', '画面震动') + `<div class="row"><span>${tr('对话速度')}</span>${seg('speed', opt.speed, [[.6, '慢'], [1, '正常'], [1.8, '快'], [99, '立刻']])}</div>` + (full ? `<div class="row"><span>${tr('全屏')}</span>${seg('full', isFull() ? 1 : 0, [[1, '开'], [0, '关']])}</div>` : '') + btn('to', '操控', { v: 'keys', i: 'sword' }) + btn('to', '返回', { v: 'root', i: 'wing' }); },
   lang: () => btn('lang', '简体中文', { v: 'zh', i: 'star', on: opt.lang === 'zh' }) + btn('lang', 'English', { v: 'en', i: 'star', on: opt.lang === 'en' }) + btn('to', '返回', { v: 'root', i: 'wing' }),
-  keys: () => `<p class="ask" aria-live="polite">${tr(waitKey ? '请按新的按键……（Esc 取消）' : '点一个按键，再按你想换的新键。')}</p><div class="keys">` + Object.keys(KEY0).map((a) => `<div class="row"><span>${tr(a === 'heal' ? '聚光（回血）' : a === 'dash' ? '流光（冲刺，之后获得）' : ACTN[a])}</span><button class="cap" data-a="key" data-v="${a}" aria-label="${tr(ACTN[a])}: ${keyName(keyOf(a))}">${waitKey === a ? '…' : keyName(keyOf(a))}</button></div>`).join('') + `<div class="row"><span>${tr('按住看地图')}</span><span class="cap fixed">Tab</span></div><div class="row"><span>${tr('暂停')}</span><span class="cap fixed">Esc</span></div></div><p class="ask">${tr('鼠标左键也能攻击。方向键、Shift 也能用。')}</p>` + btn('keys0', '恢复默认', { i: 'swirl' }) + btn('to', '返回', { v: 'set', i: 'wing' }),
+  keys: () => `<p class="ask" aria-live="polite">${tr(waitKey ? '请按新的按键或鼠标键……（Esc 取消）' : '点一个按键，再按你想换的键盘键或鼠标键。')}</p><div class="keys">` + Object.keys(KEY0).map((a) => `<div class="row"><span>${tr(a === 'heal' ? '聚光（回血）' : a === 'dash' ? '流光（冲刺，之后获得）' : ACTN[a])}</span><button class="cap" data-a="key" data-v="${a}" aria-label="${tr(ACTN[a])}: ${keyName(keyOf(a))}">${waitKey === a ? '…' : keyName(keyOf(a))}</button></div>`).join('') + `<div class="row"><span>${tr('按住看地图')}</span><span class="cap fixed">Tab</span></div><div class="row"><span>${tr('暂停')}</span><span class="cap fixed">Esc</span></div></div><p class="ask">${tr('J、L、方向键、Shift 是备用键，也能用。')}</p>` + btn('keys0', '恢复默认', { i: 'swirl' }) + btn('to', '返回', { v: 'set', i: 'wing' }),
 };
 const HEAD = { set: '设置', lang: '语言', keys: '操控', sure: '从头开始吗？', quit: '回到主页面？', bye: '退出游戏？' };
 const cap = (s) => `<kbd>${s}</kbd>`, hint = (k, s) => `<span>${k.map(cap).join('')}${tr(s)}</span>`;
@@ -59,12 +59,16 @@ function pick(b) { // 选中：先闪一下、出声，再换页或进游戏
   busy = true; b.classList.add('hit'); if (go) $('menu').classList.add('leave'); setTimeout(() => { busy = false; if (mode === 'menu') ACT[a](v); $('menu').classList.remove('leave'); }, go ? 480 : 130);
 }
 const goBack = () => { if (busy) return; if (view !== 'root') { UI.back(); show(up(view)); } else if (!title) { UI.back(); begin(); } else if (HOST) { UI.ok(); show('bye'); } };
-$('menu').onclick = (e) => pick(e.target.closest('button[data-a]'));
+function setKey(c) { const a = waitKey; waitKey = null; if (c && c !== 'Escape') { const old = keyOf(a), other = Object.keys(KEY0).find((k) => k !== a && keyOf(k) === c); if (other) opt.keys[other] = old; opt.keys[a] = c; saveOpt(); rebind(); } show('keys', `[data-v="${a}"]`); } // 新键被别的动作用着，就两个对调
+let eat = false; // 设成鼠标键的那一下，不算点按钮
+$('menu').addEventListener('mousedown', (e) => { if (waitKey && ptr === 'mouse') { e.preventDefault(); eat = true; setKey('Mouse' + e.button); } else if (e.button) e.preventDefault(); });
+addEventListener('mouseup', () => { if (eat) setTimeout(() => { eat = false; }); });
+$('menu').onclick = (e) => eat || pick(e.target.closest('button[data-a]'));
 $('menu').onmouseover = (e) => { const b = e.target.closest('button.item:not([disabled])'); if (b && !waitKey && !busy && b !== document.activeElement) { b.focus({ preventScroll: true }); UI.move(); } };
 $('menu').oninput = (e) => { const k = e.target.dataset.r; if (!k) return; opt[k] = +e.target.value; e.target.style.setProperty('--v', opt[k] + '%'); e.target.nextElementSibling.textContent = opt[k]; saveOpt(); UI.slide(); };
 addEventListener('keydown', (e) => {
   if (mode !== 'menu' || e.defaultPrevented) return;
-  if (waitKey) { e.preventDefault(); e.stopPropagation(); const a = waitKey, c = e.code; waitKey = null; if (c && c !== 'Escape') { const old = keyOf(a), other = Object.keys(KEY0).find((k) => k !== a && keyOf(k) === c); if (other) opt.keys[other] = old; opt.keys[a] = c; saveOpt(); rebind(); } show('keys', `[data-v="${a}"]`); return; }
+  if (waitKey) { e.preventDefault(); e.stopPropagation(); setKey(e.code); return; }
   if (busy) { e.preventDefault(); return; }
   if (e.code === 'Escape' || e.code === 'KeyX') { e.preventDefault(); if (!e.repeat && !(e.code === 'KeyX' && view === 'root')) goBack(); return; }
   const now = document.activeElement; if (e.code === 'KeyZ') { e.preventDefault(); if (!e.repeat && now?.matches?.('#view button')) pick(now); return; } if (e.code === 'Enter' && e.repeat) { e.preventDefault(); return; }

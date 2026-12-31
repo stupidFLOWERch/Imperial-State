@@ -80,16 +80,32 @@ function altar(id, x, y, theme = 'moss') { // 熄灭时灰冷，点亮后花萼�
     for (const [n, w] of [[1, 84], [.62, 66]]) for (const [c, l] of [['#ffb84e', 5], ['#fff3cf', 1.8]]) { g.globalAlpha = f; g.strokeStyle = c; g.lineWidth = l * f + .3; g.beginPath(); g.ellipse(0, ly + 6, w * e * n + 8, (w * e * n + 8) * .2, 0, 0, TAU); g.stroke(); }
     g.strokeStyle = '#ffe9b0'; for (let i = 0; i < 14; i++) { const q = i / 14 * TAU + .1, d = 34 + 40 * e + hash(i) * 10, l = (6 + hash(i + 5) * 14) * f; g.globalAlpha = f; g.lineWidth = 1.8; g.beginPath(); g.moveTo(Math.cos(q) * d, ly + Math.sin(q) * d); g.lineTo(Math.cos(q) * (d + l), ly + Math.sin(q) * (d + l)); g.stroke(); } g.restore(); } g.restore();
 }
-function ignite(id, x, y) { // 按 E 点亮：走到灯旁，举起针，把一点光送过去
-  p.ign = { x, y, t: 0, side: p.x + 17 > x + 6 ? 1 : -1, done: false, id }; p.lock = ALTAR.touch + .45; p.vx = 0; sfx(262, 392, .4, 'sine', .08);
+function ignite(id, x, y, fire) { // 按 E 点亮：走到灯旁，举起针，把一点光送过去。fire 有值是烽火台，h 是火离地多高
+  p.ign = { x, y, t: 0, side: p.x + 17 > x + 6 ? 1 : -1, done: false, id, fire, h: fire ? 150 : 116 }; p.lock = ALTAR.touch + .45; p.vx = 0; sfx(262, 392, .4, 'sine', .08);
 }
 function altarStep(dt) { // 点灯的动作，和坐在长椅上
-  const i = p.ign, s = p.sit;
+  const i = p.ign, s = p.sit; p.hid = s || i ? SEAT.calm : p.atk > 0 ? 0 : Math.max(0, (p.hid || 0) - dt); // 大于 0 时怪物看不到你，也伤不到你；起身后再留一小会儿，出手就取消
   if (i) { i.t += dt; const tx = i.x + i.side * 54 - 17; if (Math.abs(p.x - tx) > 120 || Math.abs(p.y + 60 - i.y) > 90 || p.inv > 1.2) { p.ign = null; p.lock = Math.min(p.lock, .1); } else { p.vx = 0; p.x = lerp(p.x, tx, 1 - Math.exp(-12 * dt)); p.dir = -i.side;
+    if (!i.done && i.t >= ALTAR.touch && i.fire) { i.done = true; lightBeacon(i.fire); }
     if (!i.done && i.t >= ALTAR.touch) { i.done = true; LITAT[i.id] = T; if (!save.lamps.includes(i.id)) save.lamps.push(i.id); save.bench = i.id; store(); say('灯盏亮了，进度已保存'); puff(i.x, i.y - 116, 26, '#ffe08a', 210, 1.1); jolt(4); sfx(330, 660, 1.1, 'sine', .13); sfx(495, 990, 1.4, 'sine', .07); }
     if (i.t > ALTAR.touch + .45) p.ign = null; } }
-  p.zt = s && !p.rest && !p.ign && mode === 'play' ? (p.zt || 0) + dt : 0; p.rk = lerp(p.rk || 0, s && p.rest && (p.hp < HPM() || p.en < 2) ? 1 : 0, 1 - Math.exp(-5 * dt)); p.rg = (p.rg || 0) * Math.exp(-4.5 * dt); p.rl = (p.rl || 0) * Math.exp(-6 * dt);
-  p.sy = lerp(p.sy || 0, s ? 1 : 0, 1 - Math.exp(-13 * dt)); if (!s) return; s.t += dt;
-  if (P.left || P.right || P.jump || P.atk || P.dash || P.heal || P.down || s.t > .4 && (K.left || K.right) || p.inv > 0 || Math.abs(p.x + 17 - s.x) > 170 || Math.abs(p.y + 60 - s.y) > 60) { p.sit = null; p.rest = null; return; }
-  p.vx = 0; p.dir = 1; p.x = lerp(p.x, s.x + seatX() - 17, 1 - Math.exp(-10 * dt));
+  p.zt = s && s.on && !p.rest && !p.ign && mode === 'play' ? (p.zt || 0) + dt : 0; p.rk = lerp(p.rk || 0, s && p.sy > .6 && p.rest && (p.hp < HPM() || p.en < 2) ? 1 : 0, 1 - Math.exp(-5 * dt)); p.rg = (p.rg || 0) * Math.exp(-4.5 * dt); p.rl = (p.rl || 0) * Math.exp(-6 * dt);
+  seatStep(dt); if (!s) return; s.t += dt;
+  if (P.left || P.right || P.jump || P.atk || P.dash || P.heal || P.down || s.t > .4 && (K.left || K.right) || Math.abs(p.x + 17 - s.x) > 170 || Math.abs(p.y + 60 - s.y) > 60) { p.sit = null; p.rest = null; return; }
+  const d = s.x + seatX() - 17 - p.x; p.lock = Math.max(p.lock, .02);
+  if (!s.on && Math.abs(d) > 5 && s.t < 1.3) { p.dir = Math.sign(d); p.vx = p.dir * clamp(Math.abs(d) * 8, 110, SEAT.walk); return; } // 先走到椅子前
+  if (!s.on && p.dir < 0) p.tt = T; s.on = true; p.vx = 0; p.dir = 1; p.x = lerp(p.x, p.x + d, 1 - Math.exp(-14 * dt));
+}
+function seatStep(dt) { // 坐下：微蹲 → 跳上去 → 落稳；起身：滑下来。p.sp 是进度，p.sy 是坐上去了几成，p.sh 是跳起的弧度，p.sz 是压扁或拉长
+  const ez = (q) => q * q * (3 - 2 * q), on = p.sit && p.sit.on, A = SEAT.crouch, B = SEAT.land, was = p.sp || 0;
+  if (on) {
+    p.down = -1; p.sp = Math.min(2, was + dt / SEAT.up); const q = clamp((p.sp - A) / (B - A), 0, 1), r = clamp((p.sp - B) / .7, 0, 1);
+    p.sy = ez(q); p.sh = Math.sin(q * Math.PI) * SEAT.arc; p.sz = p.sp < A ? .17 * Math.sin(p.sp / A * Math.PI / 2) : q < 1 ? lerp(.17, -.09, Math.min(1, q * 4)) * (1 - q * q) : .13 * Math.sin(r * Math.PI * 2) * (1 - r);
+    if (was < B && p.sp >= B) { sfx(210, 130, .14, 'sine', .06); puff(p.x + 17, p.y + 60 - seatH(), 4, '#ffd98c', 60, .4); }
+  } else if (was > 0 && !p.ground && p.sy > 0) { const h = seatUp() + (p.sh || 0); move(p, 0, -h); if (p.vy < 0) p.vy = -Math.sqrt(Math.max(0, p.vy ** 2 - 4800 * h)); p.ground = false; p.down = -1; p.sp = p.sy = p.sh = p.sz = 0; // 坐着时起跳：直接从椅子的高度跳，最高点和平地起跳一样
+  } else if (was > 0) {
+    if (p.down < 0) { p.down = p.sy || 0; p.sp = p.down ? 1 : 0; } const fast = p.inv > 0 || p.atk > 0 || p.dash > 0 || !p.ground; p.sp = Math.max(0, Math.min(1, p.sp) - dt / SEAT.down * (fast ? 3 : 1));
+    p.sy = p.down * ez(p.sp); p.sh = fast ? 0 : Math.sin(p.sp * Math.PI) * SEAT.arc * .5 * p.down; p.sz = -.07 * Math.sin(p.sp * Math.PI); if (!p.sp) { if (p.ground && p.down > .5) p.sq = .13; p.down = -1; p.sy = p.sh = p.sz = 0; }
+  }
+  p.dz = clamp((p.dz || 0) + (on && p.zt > HERO.doze ? dt / SEAT.doze : -dt / .22), 0, 1); // 打盹：慢慢歪下去，再蜷起来
 }

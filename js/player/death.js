@@ -1,13 +1,17 @@
 // 死亡：身上的光屑全部掉在最后站稳的地方（Boss 场里死就掉在门外）。只留最近一堆，捡回之前再死，旧的就没了
 let lostSay = '', prints = [];
-const inArena = () => wild() ? !save.beast && p.x + 34 > AL2 - 60 && p.x < AR2 : !save.boss && p.x + 34 > AL - 60 && p.x < AR + 20;
+const inArena = () => camp() ? !save.boss && p.x + 34 > AL - 60 && p.x < AR + 20 : wild() && !save.beast && p.x + 34 > AL2 - 60 && p.x < AR2;
+function lostSpot() { // 光屑掉在哪里：最后站稳的地方。离复活的灯盏太近就往旁边挪，免得一复活就捡到
+  const x = p.spot[0] + 17, y = p.spot[1] + 60, [bx, by] = BENCH[save.bench], s = SOLID.find((k) => k[1] === y && x > k[0] && x < k[0] + k[2]); if (!s || Math.abs(x - bx) > 160 || Math.abs(y - by) > 120) return [x, y];
+  const d = Math.sign(p.x + 17 - bx) || 1; for (const nx of [bx + d * 170, bx - d * 170]) if (nx > s[0] + 40 && nx < s[0] + s[2] - 40 && ![...SOLID, ...SPIKE].some((k) => hitR({ x: nx - 40, y: y - 70, w: 80, h: 68 }, R(k)))) return [nx, y]; return [x, y];
+}
 function dropAll() {
-  const old = save.lost, n = save.coins; save.lost = n > 0 ? { x: p.spot[0] + 17, y: p.spot[1] + 60, n } : null; save.coins = 0; if (n > 0) save.crack = true; store();
+  const old = save.lost, n = save.coins, [x, y] = lostSpot(); save.lost = n > 0 ? { x, y, n } : null; save.coins = 0; if (n > 0) save.crack = true; store();
   lostSay = old ? n > 0 ? '上次的光屑熄灭了，这次的还在你倒下的地方' : '上次散落的光屑熄灭了，去灯盏旁休息，补好裂痕' : n > 0 ? '光屑散在你倒下的地方了，回去捡吧' : '';
   for (let i = 0; i < Math.min(n, 14); i++) bits.push({ x: p.x + 17, y: p.y + 30, vx: rnd(-200, 200), vy: rnd(-380, -80), r: rnd(3, 5), t: rnd(.6, 1.2), l: 1, c: '#fff3d2' });
 }
-function lostStep() {
-  const l = save.lost; if (!l || p.faint || Math.abs(p.x + 17 - l.x) > 46 || p.y + 60 < l.y - 90 || p.y > l.y + 20) return;
+function lostStep() { // 要先看 mode：被打死的那一步也会跑到这里，不挡住就会当场捡回
+  const l = save.lost; if (mode !== 'play' || !l || p.faint || Math.abs(p.x + 17 - l.x) > 46 || p.y + 60 < l.y - 90 || p.y > l.y + 20) return;
   save.coins += l.n; save.lost = null; save.crack = false; store(); p.bloom = .5; say('光屑都回到你身上了'); for (let i = 0; i < Math.min(l.n, 14); i++) motes.push({ x: l.x + rnd(-44, 44), y: l.y - rnd(8, 60), t: -i * .025, k: rnd(-70, 70), s: 1 }); puff(l.x, l.y - 16, 26, '#ffe08a', 260, .9); jolt(3); for (let i = 0; i < 3; i++) sfx(620 + i * 210, 900 + i * 260, .16 + i * .07, 'sine', .07);
 }
 // 二段跳：脚下踩出一圈光，留在原地散开
@@ -28,10 +32,12 @@ function drawLost() {
 }
 
 function hurt(fromX, pit) {
-  if (p.inv > 0 && !pit) return; if (mode !== 'play') return;
+  if ((p.inv > 0 || p.hid > 0) && !pit) return; if (mode !== 'play') return; p.sit = null;
+  const back = () => { fade = 1; p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.lock = .25; };
+  if (pit && p.inv > 0) { p.heal = p.dash = 0; p.inv = Math.max(p.inv, .5); sfx(230, 100, .18, 'triangle', .05); back(); return; } // 刚受过伤又掉进陷阱：只送回去，不再扣血
   p.hp--; p.inv = 1.3; p.heal = p.pop = 0; p.rest = null; p.dash = 0; stop = .1; jolt(12); thud(150, .26, .28, 620); sfx(230, 100, .24, 'triangle', .09); puff(p.x + 17, p.y + 30, 14, '#ff8fa3', 300);
   if (p.hp <= 0) { mode = 'dead'; deadT = 0; dropAll(); sfx(280, 62, 1, 'triangle', .16); crack(520, .6, .24, 'lowpass'); puff(p.x + 17, p.y + 30, 40, '#ffe9a8', 260, 1.4); return; }
-  if (pit) { fade = 1; p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.lock = .25; return; }
+  if (pit) { back(); return; }
   p.vx = (p.x + 17 < fromX ? -1 : 1) * 400; p.vy = -380; p.lock = .22;
   if (p.hp <= 3 && p.en >= 2) say('按住 {heal} 聚光：用 2 格光点亮一盏灯泡');
 }

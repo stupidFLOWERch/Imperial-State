@@ -3,7 +3,7 @@ const fireOn = (f) => lampOn(f[2]), onView = (x, m = 500) => x > cam.x - m && x 
 const pulse = (L, s = 0) => calm.matches ? 1 : L.speed > 8 ? 1 + L.breathe * Math.sin(T * L.speed + s) * Math.sin(T * L.speed * .67 + s * .7) : 1 + L.breathe * (Math.sin(T * L.speed + s) * .75 + Math.sin(T * L.speed * 2.7 + s) * .25);
 function lights() { // 这一帧画面里的光源：[种类, x, y, 强度, 大小]
   const L = []; if (!(mode === 'menu' && title) && mode !== 'dead') L.push([LIGHT.hero, p.x + 17, p.y, .35 + .65 * (p.k ?? 1), 1]);
-  if (wild()) { for (const f of FIRESPOT) if (fireOn(f) && onView(f[0])) L.push([LIGHT.fire, f[0], f[1], lampK(f[2]) * .85, 1]); for (const f of FIRES) if (save[f.k] && onView(f.x)) L.push([LIGHT.torch, f.x, f.y, 1, 1]); }
+  if (wild()) { for (const f of FIRESPOT) if (fireOn(f) && onView(f[0])) L.push([LIGHT.fire, f[0], f[1], lampK(f[2]) * .85, 1]); for (const f of FIRES) if (save[f.k] && onView(f.x)) L.push([LIGHT.torch, f.x, f.y, 1, 1]); if (camp()) campLights(L); }
   if (save.lost && onView(save.lost.x, 100)) L.push([LIGHT.shard, save.lost.x, save.lost.y - 12, 1, 1.5]); for (const k of coins) if (onView(k.x, 60)) L.push([LIGHT.shard, k.x + 7, k.y + 17, .7, .6]); return L;
 }
 function lightLayer(world) { // 先盖一层冷色，再在光源处挖开，最后用 lighter 叠上暖光
