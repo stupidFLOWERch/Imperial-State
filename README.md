@@ -111,7 +111,7 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 | 冲刺（获得后） | 鼠标右键、`L`、`Shift` 或 `C` |
 | 回血 | 按住 `F` |
 | 互动 | `E` |
-| 地图 | `M` 打开或关闭，按住 `Tab` 边走边看（不暂停） |
+| 地图 | `M` 打开大地图，方向键或鼠标选区域，`E` 或点一下放大；按住 `Tab` 边走边看所在的区域（不暂停） |
 | 暂停 | `Esc` |
 
 ### 文档

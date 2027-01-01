@@ -46,6 +46,17 @@ function* campDeco(q, near) {
     else if (k === 'chain') for (let i = 0; i < v; i += 13) { q.strokeStyle = OUT; q.lineWidth = 5; q.beginPath(); q.ellipse(0, i + 6, i % 2 ? 2 : 5, 8, 0, 0, TAU); q.stroke(); q.strokeStyle = '#6d6f74'; q.lineWidth = 2; q.stroke(); }
     else if (k === 'desk') { P('M-46 0V-34H-38V0ZM38 0V-34H46V0Z', '#5d4632'); P('M-54 -34V-44H54V-34Z', '#7d5c3f'); P('M34 -44V-58H42V-44Z', '#efe2c4', 2.2); }
     q.restore(); }
-  for (const [sx, sy, sw, , f] of SPIKE) if (f && near(sx - 20, sy - 60, sw + 40, 110)) { yield; n++; const y = sy + 42, r = rng(3); q.lineCap = 'round'; ln(q, OUT, 15, sx - 6, y - 25, sx + sw + 6, y - 25); ln(q, WOOD[1], 9, sx - 6, y - 25, sx + sw + 6, y - 25); for (let i = 0; i < 6; i++) { const a = sx + 6 + i * (sw - 12) / 5, d = i % 2 ? 1 : -1; for (const [c, w] of [[OUT, 11], [WOOD[i % 2], 6.4]]) ln(q, c, w, a - d * 20, y, a + d * 17, y - 50); const t = new Path2D(`M${a + d * 11} ${y - 47}L${a + d * 26} ${y - 64}L${a + d * 21} ${y - 43}Z`); q.fillStyle = '#c8b48c'; q.fill(t); q.strokeStyle = OUT; q.lineWidth = 2.4; q.stroke(t); } for (let i = 0; i < 4; i++) ln(q, '#8a7a5e', 2, sx + 8 + i * 26, y - 32, sx + 14 + i * 26, y - 18); }
+  for (const e of STAKES) if (near(e[0] - 30, e[1] - 110, e[2] + 60, 150)) { yield; n++; const [x, y, w, f] = e; if (f) { q.lineCap = 'round'; ln(q, OUT, 17, x - 10, y - 24, x + w + 10, y - 24); ln(q, '#8a623c', 10, x - 10, y - 24, x + w + 10, y - 24); ln(q, '#b98a58', 3, x - 8, y - 27, x + w + 8, y - 27); } for (const s of stakeList(e)) woodStake(q, ...s); if (f) for (let i = 0; i < 4; i++) { ln(q, OUT, 7, x + 8 + i * 28, y - 34, x + 14 + i * 28, y - 14); ln(q, '#d8c08c', 3.4, x + 8 + i * 28, y - 34, x + 14 + i * 28, y - 14); } }
   return n;
+}
+// 军营的尖木：又长又粗，削尖的地方是亮的，尖端涂成红色。整张图里只有会扎人的木头才有红尖
+const STAKES = SPIKE.filter((s) => s[0] > CX && s[0] < HX).map(([x, y, w, , f]) => [x, f ? y + 42 : y + 58, w, f || 0]); // x, 根部, 宽, 1 是拒马
+const stakeList = ([x, y, w, f]) => { const n = Math.round(w / (f ? 20 : 34)), L = []; for (let i = 0; i < n; i++) { const d = i % 2 ? 1 : -1; L.push(f ? [x + 10 + i * (w - 20) / (n - 1) - d * 16, y, d * 42, 74, 7] : [x + (i + .5) * w / n, y, (hash(i * 3.3 + x) - .5) * 14, 84 + hash(i + x) * 20, 11]); } return L; };
+function woodStake(q, x, y, lean, h, r) { // 一根：根部 (x, y)，往 lean 那边歪，高 h，半宽 r
+  q.save(); q.translate(x, y); q.rotate(Math.atan2(lean, h)); const l = Math.hypot(lean, h), m = -l * .62, a = new Path2D(`M${-r} 4L${-r} ${m}L0 ${-l}L${r} ${m}L${r} 4Z`); q.fillStyle = ramp(q, -l, 0, '#e8cfa0', '#b98a58', '#7d5634', '#3a2a20'); q.fill(a); q.save(); q.clip(a); q.fillStyle = 'rgba(40,20,12,.35)'; q.fillRect(r * .15, -l, r, l + 4); q.fillStyle = '#f6e6bf'; q.fill(new Path2D(`M${-r} ${m}L0 ${-l}L${r * .2} ${m + 6}Z`)); q.restore();
+  stakeTip(q, l, r); q.strokeStyle = OUT; q.lineWidth = 3.2; q.lineJoin = 'round'; q.stroke(a); q.restore();
+}
+const stakeTip = (q, l, r) => { const k = .44 * r, t = -l * .833; q.fillStyle = '#e0483c'; q.fill(new Path2D(`M${-k} ${t}L0 ${-l}L${k} ${t}Z`)); q.fillStyle = '#ffb08c'; q.fill(new Path2D(`M${-k} ${t}L0 ${-l}L${-k * .2} ${t}Z`)); };
+function stakeGlint() { // 暗的时候也看得到红尖：光照层之后再补画一次尖端
+  for (const e of STAKES) if (onView(e[0] + e[2] / 2, e[2] / 2 + 60) && e[1] > cam.y - 40 && e[1] < cam.y + H + 120) for (const [x, y, lean, h, r] of stakeList(e)) { const l = Math.hypot(lean, h), a = Math.atan2(lean, h); g.save(); g.translate(x, y); g.rotate(a); glow(0, -l * .92, 13, '#ff6a4a', .3); g.globalAlpha = .55 + .4 * dark; stakeTip(g, l, r); g.restore(); }
 }

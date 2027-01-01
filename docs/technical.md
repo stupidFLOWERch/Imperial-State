@@ -70,7 +70,10 @@
 | `LIFT` `FIRES` `BULB` `FOGX` | `wasteland/map.js` | 移动石台、烽火台、新灯泡、黑雾 |
 | `wildSpawn` `wildFoe` `beastStep` | `wasteland/foes.js` `wasteland/beast.js` | 荒原的敌人摆放、行为、荒原战兽 |
 | `wildStep` `wildProps` | `wasteland/step.js` `wasteland/scene.js` | 荒原每一步、场景 |
-| `wildMap` `mapView` `peekMap` | `render/map-view.js` | 地图界面。`M` 打开会暂停（`mode` 是 `map`）；按住 `Tab` 由 `peekMap` 半透明叠在游戏上，不暂停，透明度是 `PEEK`。荒原的房间写在 `ROOMS`，改关卡布局时要一起改；石框和图标在 `assets/map/` |
+| `AREAS` `ROADS` `worldMap` `mapStep` | `render/world-map.js` | 大地图：区域的形状、连线、选择和放大（`mapSel` `mapZoom` `mapZ`）。做了新地图，在 `AREAS` 那一格补上 `land` `z` `s` `lamps` `art`，在 `LANDMAP` 加上它的画法 |
+| `mapWay` | `render/world-map.js` | 区域地图出口的箭头和目的地名字 |
+| `STAKES` `woodStake` `stakeGlint` | `camp/paint.js` | 军营的红尖木刺；`stakeGlint` 在光照层之后补画尖端，暗处也看得到 |
+| `wildMap` `mapView` `peekMap` | `render/map-view.js` | 各区域的地图，`mapLand` 是正在看的那一张。`M` 打开会暂停（`mode` 是 `map`）；按住 `Tab` 由 `peekMap` 半透明叠在游戏上，不暂停，透明度是 `PEEK`。荒原的房间写在 `ROOMS`，改关卡布局时要一起改；石框和图标在 `assets/map/` |
 | `paintWorld` `chunk` | `wasteland/terrain.js` | 荒原的石头、苔藓和遗迹：按 480 见方画好存起来；`prebuild` 先画主角附近的，走远的丢掉；一块要画几十毫秒，所以分成很多小步，每帧最多花 `BUILD` 毫秒，免得跑图时卡，占用约 130 MB |
 | `wildBack` `wildFog` | `wasteland/background.js` | 荒原远景、飘动的雾 |
 | `pic` `setPic` | `render/art.js` | 载入 `assets/wasteland/` 里的图片：远景、祭坛、灯（灭 / 亮）、烽火台、二段跳祭台、拱门、石柱、石墙材质、木刺、锯刃、箭矢机关、脆弱地板、薄石台、移动石台。图没载入时自动用回代码画的版本 |
@@ -206,10 +209,10 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 每次改动后至少确认：
 
 1. 从苏醒之地醒来，走到营地，进荒原，点亮两座烽火台，打败荒原战兽，走到出口。全程不用二段跳和冲刺。
-2. 从荒原出口走进军营，拿到圣辉冲刺，打败气死狗，捡起羽毛、看到二段跳的教学图，走到皇城。
+2. 从荒原出口走进军营，全程只用单跳，打败气死狗，捡起羽毛、看到二段跳的教学图，走到皇城。
 3. 向前、向上、空中向下三种攻击都能打中。
 4. 回血成功扣 2 格光；中途松手或被打中不扣。
 5. 气死狗能打赢，打完有对话，右边的门打开。
-6. 有冲刺能过裂口，到达结尾画面。
+6. 有冲刺能过裂口，到达结尾画面。冲刺在光明皇城拿（`world/level.js` 的 `DASHAT`）。
 7. 死亡后回到休息点；刷新页面后进度还在。
 8. 每一片先暗着，点亮灯盏后亮起来；重进存档后仍是亮的。

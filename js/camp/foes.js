@@ -3,13 +3,13 @@ const CKIND = { guard: 1, spear: 1, hound: 1, owl: 1 };
 function campFoes() {
   const e = (k, x, y, w, h, hp, a = 0, b = 0) => foes.push({ k, x: x + CX, y: y - h, w, h, hp, a: a + CX, b: b + CX, hx: x + CX, hy: y - h, vx: 0, vy: 0, dir: -1, s: 'walk', t: 0, fl: 0, kb: 0, cd: 0, mad: 0 });
   const guard = (x, y, a, b) => e('guard', x, y, 44, 62, 4, a, b), spear = (x, y) => e('spear', x, y, 44, 52, 3), owl = (x, y) => e('owl', x, y, 50, 46, 3);
-  guard(1400, 840, 930, 1880); spear(1570, 540); owl(2100, 620); guard(2350, 840, 2190, 2540); // 前哨营地
+  guard(1400, 840, 930, 1880); spear(1570, 555); owl(2100, 620); guard(2350, 840, 2190, 2540); // 前哨营地
   guard(3500, 840, 3180, 3900); spear(3310, 560); guard(4600, 840, 4060, 5060); owl(4760, 520); // 训练场
   guard(5700, 1700, 5230, 5960); spear(7600, 1700); // 牢道
   guard(6500, 840, 6240, 6960); spear(6826, 600); owl(7150, 660); guard(8900, 840, 8720, 9340); // 主堡
-  guard(7300, 380, 6900, 7940); owl(7000, 200); guard(9000, 380, 8740, 9400); spear(9020, 200); owl(9300, 190); // 城墙上
+  guard(7300, 380, 6900, 7940); owl(7000, 200); guard(9000, 380, 8740, 9400); spear(9020, 235); owl(9300, 190); // 城墙上
 }
-function campSpawn() { volley = []; ELEV.y = 1700; ELEV.to = 2; ELEV.on = false; boss = { x: CX + 10640, y: 270, w: 96, h: 110, vx: 0, vy: 0, dir: -1, rec: 0, hp: 26, ph: 1, s: save.boss ? 'sleep' : 'wait', t: 0, fl: 0, chain: 0, last: '' }; orb = save.dash ? null : { x: ORB[0], y: ORB[1] }; }
+function campSpawn() { volley = []; ELEV.y = 1700; ELEV.to = 2; ELEV.on = false; boss = { x: CX + 10640, y: 270, w: 96, h: 110, vx: 0, vy: 0, dir: -1, rec: 0, hp: 26, ph: 1, s: save.boss ? 'sleep' : 'wait', t: 0, fl: 0, chain: 0, last: '' }; }
 const LOBG = 900; // 枪往下掉的速度
 function lob(e) { // 算出能丢中玩家的速度；会撞到墙或平台就抛高一点再试，都不行就返回 null
   const x0 = e.x + e.w / 2, y0 = e.y - 2, dx = p.x + 17 - x0, dy = p.y + 30 - y0, S = solids();

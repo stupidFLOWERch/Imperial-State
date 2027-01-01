@@ -2,7 +2,7 @@
 const SCONCE = [[3030, 700], [3560, 690], [4200, 690], [5020, 700], [6200, 680], [6760, 690], [7560, 680], [8330, 680], [8960, 660], [9290, 660], [4980, 1560], [5960, 1560], [6880, 1560], [7700, 1560], [8800, 300], [10010, 300], [10840, 300], [11300, 300], [7180, 300]].map(cxy), CFIRE = [CX + 1400 + 80, 840], fireLit = (s) => lampOn(areaLamp(s[0], s[1])); // 墙上的火把；营火。那一片的灯盏点亮了，它们才一起烧起来
 function campLights(L) { // 火把的光
   for (const s of SCONCE) if (fireLit(s) && onView(s[0], 200) && s[1] > cam.y - 200 && s[1] < cam.y + H + 200) L.push([LIGHT.torch, s[0], s[1] - 12 - LIGHT.torch.y * .5, .8, .5]);
-  if (fireLit(CFIRE) && onView(CFIRE[0])) L.push([LIGHT.fire, CFIRE[0], CFIRE[1] + 90, .8, .8]); if (orb) L.push([LIGHT.fire, orb.x, orb.y + 60, .8, .6]);
+  if (fireLit(CFIRE) && onView(CFIRE[0])) L.push([LIGHT.fire, CFIRE[0], CFIRE[1] + 90, .8, .8]);
 }
 function smallFlame(x, y, s, o = 0) { // 小火苗
   g.save(); g.globalCompositeOperation = 'lighter'; glow(x, y - 8 * s, 34 * s * pulse(LIGHT.torch, x), '#ff9d3c', .5); g.restore(); for (const [k, c] of [[1, '#ff8a2a'], [.68, '#ffc65a'], [.38, '#fff3c4']]) { const w = Math.sin(T * 7 + x + o) * 3 * k * s, h = (25 + Math.sin(T * 11 + x * 2) * 4) * k * s, a = 8.5 * k * s; pf(path(`M${x - a} ${y - 3}Q${x - a * 1.2} ${y - h * .45} ${x + w} ${y - h}Q${x + a * 1.2} ${y - h * .45} ${x + a} ${y - 3}Q${x} ${y + 5 * s} ${x - a} ${y - 3}Z`), c); }
@@ -33,7 +33,7 @@ function campProps() {
   // 遗古回廊的门、信、圣辉台座
   if (onView(CX + 4610, 120)) galleryDoor(CX + 4610, 1700);
   if (onView(CX + 6090, 120)) { const x = CX + 6170; for (let i = 0; i < 6; i++) { g.save(); g.translate(x - 26 + i * 3, 333 - i * 4); g.rotate((hash(i) - .5) * .3); pf(P2('M-15 0H15V-7H-15Z'), '#e6d8b8', OUT, 2); g.restore(); } g.save(); g.translate(CX + 6090, 374); g.rotate(-.12); pf(P2('M-17 5H17V-14H-17Z'), '#f0e4c6', OUT, 2.6); hair('#a08a62', 1.6, [-15, -12, 15, 11], [15, -12, -15, 11]); el(0, -2, 3.6, 3.4, '#a33a3f'); g.restore(); if (!save.letter) glow(CX + 6090, 368, 46, '#ffe2a0', .45 + Math.sin(T * 2.6) * .15); smallFlame(x + 38, 326, .45); }
-  if (onView(ORB[0], 200)) { g.save(); g.translate(ORB[0], 840); if (pic('pedestal')) g.drawImage(sprite('pedestalP', 330, 165, (q) => { q.scale(3, 3); setPic(q, 'pedestal', 256, 238, 55, 51, .207); }), -66, -61, 132, 66); else vol('M-60 0L-50 -16H-38V-34H38V-16H50L60 0Z', '#8d8374', -36, 2); g.restore(); }
+  if (onView(PLINTH, 200)) { g.save(); g.translate(PLINTH, 840); if (pic('pedestal')) g.drawImage(sprite('pedestalP', 330, 165, (q) => { q.scale(3, 3); setPic(q, 'pedestal', 256, 238, 55, 51, .207); }), -66, -61, 132, 66); else vol('M-60 0L-50 -16H-38V-34H38V-16H50L60 0Z', '#8d8374', -36, 2); g.restore(); }
   drawWing();
   if (doors === 1) for (const x of [AL - 40, AR]) portcullis(x, -200, 40, 580, 0);
 }
@@ -44,10 +44,10 @@ function holyFlag(x, y) { // 军营的红旗：皇冠和爪印
   if (!onView(x, 130)) return; const n = Math.round(Math.sin(T * 1.5 + x) * 6); g.drawImage(baked('hflag' + n, 130, 290, 20, 280, () => { const f = n / 2; g.lineCap = g.lineJoin = 'round'; hair(BARK, 10, [0, 0, 0, -262]); hair('#8a7048', 5, [0, 0, 0, -262]); pf(P2('M-7 -258L0 -278L7 -258L0 -250Z'), '#d9b062', OUT, 2.6); const a = P2(`M4 -248Q${46 + f} -256 ${92 + f} -240L${74 + f} -196L${94 + f} -150Q${46 + f} -164 4 -152Z`), d = g.createLinearGradient(0, -250, 60, -150); d.addColorStop(0, '#97343c'); d.addColorStop(1, '#4b1c24'); pf(a, d, OUT, 3); g.save(); g.clip(a); hair('#c29a55', 3, [4, -240, 90, 4], [4, -160, 90, 4]); g.restore(); crown(g, 38 + f * .5, -212, .8, '#d9b062'); oval(g, 38 + f * .5, -184, 8, 6.6, '#d9b062'); for (const [u, v] of [[-10, -194], [-4, -198], [4, -198], [10, -194]]) oval(g, 38 + u + f * .5, v, 2.6, 3.8, '#d9b062'); }), x - 20, y - 280, 130, 290);
 }
 function campMap() { // 军营的区域地图
-  save.rooms = save.rooms || []; const X = (x) => 268 + (x - CX) * .0665, Y = (y) => 330 + y * .185, has = (k) => save.rooms.includes(k), px = p.x + 17 - CX, py = p.y + 30, far = (r) => Math.min(...r.r.map((a) => Math.hypot(Math.max(a[0] - px, 0, px - a[2]), Math.max(a[1] - py, 0, py - a[3])))), vis = CROOMS.filter((r) => !r.hide || !r.hide()), cur = vis.reduce((a, b) => far(b) < far(a) ? b : a);
-  const legend = [...LEG, ['power', '能力获取点'], ['door', '隐藏通道'], ['item', '重要物品'], ['exit', '区域出口']]; if (save.lost && landOf(save.lost.x) === 2) legend.push(['shard', '散落的光屑']);
+  save.rooms = save.rooms || []; const X = (x) => 268 + (x - CX) * .0665, Y = (y) => 330 + y * .185, has = (k) => save.rooms.includes(k), px = p.x + 17 - CX, py = p.y + 30, far = (r) => Math.min(...r.r.map((a) => Math.hypot(Math.max(a[0] - px, 0, px - a[2]), Math.max(a[1] - py, 0, py - a[3])))), vis = CROOMS.filter((r) => !r.hide || !r.hide()), cur = mapHere() && vis.reduce((a, b) => far(b) < far(a) ? b : a);
+  const legend = [...LEG, ['door', '隐藏通道'], ['item', '重要物品'], ['exit', '区域出口']]; if (save.lost && landOf(save.lost.x) === 2) legend.push(['shard', '散落的光屑']);
   mapFrame('圣卫军营', '曾是镇守光明皇城的第一道铁壁雄关。如今灯灭了，宫门也关了，守到最后的圣卫军还在站岗，把小精灵当成了入侵者。', legend, () => {
     mapRooms(vis.map((r) => ({ r: r.r.map((a) => [a[0] + CX, a[1], a[2] + CX, a[3]]), seen: has(r.k), now: r === cur })), X, Y, CSOLID); const at = (k, id, x, y, s = .72) => has(k) && mapIcon(id, X(x + CX), Y(y), s);
-    at('c-lamp', 'rest', 2880, 720); at('c-hall', 'rest', 7700, 650); at('c-top', 'rest', 9660, 270); if (!save.dash) at('c-altar', 'power', 9120, 650, .78); at('c-gallery', 'door', 4610, 1550, .6); at('c-letter', 'item', 6100, 270, .7); at('c-in', 'exit', 100, 760, .7); at('c-out', 'exit', 11350, 290, .7); if (has('c-top') || has('c-boss')) mapIcon('boss', X(10425 + CX), Y(170), .95); mapShard(X, Y); mapHero(X(p.x + 17), Y(py) - 2, .55);
+    at('c-lamp', 'rest', 2880, 720); at('c-hall', 'rest', 7700, 650); at('c-top', 'rest', 9660, 270); at('c-gallery', 'door', 4610, 1550, .6); at('c-letter', 'item', 6100, 270, .7); if (has('c-in')) mapWay(X(CX) - 20, Y(770), Math.PI, '九天荒原', X(CX) - 30, Y(620) - 14, 'left'); if (has('c-out')) mapWay(X(CX + CEND) + 20, Y(290), 0, '光明皇城', X(CX + CEND) + 34, Y(380) + 30, 'right'); if (has('c-top') || has('c-boss')) mapIcon('boss', X(10425 + CX), Y(170), .95); mapShard(X, Y); if (mapHere()) mapHero(X(p.x + 17), Y(py) - 2, .55);
   });
 }
