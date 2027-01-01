@@ -1,6 +1,7 @@
 // 在灯盏旁休息：灯光一点点飞过来，灯泡一盏一盏亮；走开就停
 function restStep(dt) {
-  const q = p.rest; if (!q) return; if (Math.abs(p.x + 17 - q.x) > 170 || Math.abs(p.y + 60 - q.y) > 160) { p.rest = null; return; }
+  const q = p.rest; if (!q || p.sit && p.sy < .9) return; // 坐稳了才开始回血
+  if (Math.abs(p.x + 17 - q.x) > 170 || Math.abs(p.y + 60 - q.y) > 160) { p.rest = null; return; }
   const t0 = q.t, more = p.hp < HPM() || p.en < 2; q.t -= dt; if (more && t0 > MEND.fly && q.t <= MEND.fly) p.rl = 1; // 灯火先亮一下，送出一点光
   if (q.t > 0) return; const x = p.x + 17, y = p.y - seatUp();
   if (!more) { p.rest = null; if (q.n) { p.fin = T; for (let i = 0; i < 12; i++) bits.push({ x: x + rnd(-34, 34), y: y + rnd(-10, 40), vx: rnd(-50, 50), vy: rnd(-190, -70), r: rnd(1.6, 3), t: rnd(1, 1.7), l: 1.7, c: i % 3 ? '#ffd27a' : '#fff0c4', petal: rnd(0, TAU) }); sfx(392, 392, 1.1, 'sine', .07); sfx(588, 588, 1.3, 'sine', .05); sfx(784, 784, 1.5, 'sine', .035); } if (save.crack && !save.lost) { save.crack = false; store(); p.bloom = .5; sfx(392, 588, .6, 'sine', .12); say('灯光补好了你的裂痕'); } else if (q.n) say('灯泡全亮了'); return; }

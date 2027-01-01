@@ -1,9 +1,9 @@
-const FIRESPOT = [[WX + 640, 900, 'lamp1'], [WX + 3420, 560, 'ring'], [WX + 5080, 1960, 'deep'], [WX + 9900, 300, 'gate']];
+const FIRESPOT = [[WX + 3420, 560, 'ring'], [WX + 5080, 1960, 'deep'], [WX + 9900, 300, 'gate']];
 const fireOn = (f) => lampOn(f[2]), onView = (x, m = 500) => x > cam.x - m && x < cam.x + W + m;
 const pulse = (L, s = 0) => calm.matches ? 1 : L.speed > 8 ? 1 + L.breathe * Math.sin(T * L.speed + s) * Math.sin(T * L.speed * .67 + s * .7) : 1 + L.breathe * (Math.sin(T * L.speed + s) * .75 + Math.sin(T * L.speed * 2.7 + s) * .25);
 function lights() { // 这一帧画面里的光源：[种类, x, y, 强度, 大小]
   const L = []; if (!(mode === 'menu' && title) && mode !== 'dead') L.push([LIGHT.hero, p.x + 17, p.y, .35 + .65 * (p.k ?? 1), 1]);
-  if (wild()) { for (const f of FIRESPOT) if (fireOn(f) && onView(f[0])) L.push([LIGHT.fire, f[0], f[1], lampK(f[2]) * .85, 1]); for (const f of FIRES) if (save[f.k] && onView(f.x)) L.push([LIGHT.torch, f.x, f.y, 1, 1]); }
+  if (wild()) { for (const f of FIRESPOT) if (fireOn(f) && onView(f[0])) L.push([LIGHT.fire, f[0], f[1], lampK(f[2]) * .85, 1]); for (const f of FIRES) if (save[f.k] && onView(f.x)) L.push([LIGHT.torch, f.x, f.y, 1, 1]); if (camp()) campLights(L); if (haven()) havenLights(L); }
   if (save.lost && onView(save.lost.x, 100)) L.push([LIGHT.shard, save.lost.x, save.lost.y - 12, 1, 1.5]); for (const k of coins) if (onView(k.x, 60)) L.push([LIGHT.shard, k.x + 7, k.y + 17, .7, .6]); return L;
 }
 function lightLayer(world) { // 先盖一层冷色，再在光源处挖开，最后用 lighter 叠上暖光
@@ -16,7 +16,7 @@ function lightLayer(world) { // 先盖一层冷色，再在光源处挖开，最
   g.save(); g.setTransform(...world(S)); g.globalCompositeOperation = 'lighter';
   for (const [l, x, y, a, s] of L) { const k = pulse(l, x), f = l.speed > 8 ? k : 1; glow(x, y + l.y * s, l.haloR * s * k, l.halo, l.haloA * a * f); glow(x, y + l.y * s, l.coreR * s * k, l.core, l.coreA * a * f); }
   if (wild()) for (const [k, x, y, u, v] of DECO) if (k === 'gem' && onView(x, 260) && y > cam.y - 200 && y < cam.y + H + 200) { const b = 1 + Math.sin(T * 1.1 + x) * .06; glow(x, y - u * .5, u * PROP.gemR * b, v ? PROP.gemViolet : PROP.gemCold, PROP.gemA); glow(x, y - u * .5, u * .8, '#eefaff', PROP.gemA * .3); }
-  if (wild()) { if (!save.dj) glow(SHRINE[0], SHRINE[1] - 20, 300, '#8f7a40', .5); } else { glow(270, 786, 190 * pulse(LIGHT.fire), '#a07a30', .5 * lampK('hut')); glow(4680, 786, 220 * pulse(LIGHT.fire, 2), '#a07a30', .6 * lampK('lamp')); } g.restore();
+  if (wild()) { } else { glow(270, 786, 190 * pulse(LIGHT.fire), '#a07a30', .5 * lampK('hut')); glow(4680, 786, 220 * pulse(LIGHT.fire, 2), '#a07a30', .6 * lampK('lamp')); } g.restore();
 }
 function rimLight(a, x, y) { // 靠近火的东西，朝火的那一边泛暖光。a 是以 (x, y) 为原点的形状
   if (!wild()) return; const f = FIRESPOT.find((f) => fireOn(f) && Math.hypot(f[0] - x, f[1] - y) < LIGHT.rim.range + 60); if (!f) return; const R = LIGHT.rim, k = pulse(LIGHT.fire, f[0]), fx = f[0] - x, fy = f[1] - y + LIGHT.fire.y, d = g.createRadialGradient(fx, fy, 20, fx, fy, R.range * k); d.addColorStop(0, `rgba(${R.color},1)`); d.addColorStop(.35, `rgba(${R.color},.7)`); d.addColorStop(1, `rgba(${R.color},0)`);

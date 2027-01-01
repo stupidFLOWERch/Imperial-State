@@ -1,7 +1,10 @@
 // ---------- 图片素材 ----------
 // assets/ 里的图。没载入或载入失败时 pic() 是 null，画面自动用回代码画的版本
-const PICS = {}; let picN = 0; // picN：已经载入几张，变了就重画石块贴图
-for (const k of ['far', 'altar', 'lamp_off', 'lamp_on', 'beacon', 'pedestal', 'arch', 'arch_broken', 'column', 'stone', 'stakes', 'saw', 'launcher', 'floor', 'platform', 'lift']) { const m = new Image(); m.onload = () => { PICS[k] = m; picN++; }; m.src = `assets/wasteland/${k}.webp`; }
+const PICS = {}; let picN = 0, picLeft = 0; // picN：全部载入后加一，石块贴图就重画一次
+function loadPic(src, done) { // 载入后先画到一张画布上再用。实测直接用 <img> 或 ImageBitmap 来画，跑图时会一顿一顿
+  const m = new Image(); m.onload = () => { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d').drawImage(m, 0, 0); done(c); }; m.onerror = () => done(null); m.src = src;
+}
+for (const k of ['far', 'altar', 'lamp_off', 'lamp_on', 'beacon', 'pedestal', 'arch', 'arch_broken', 'column', 'stone', 'stakes', 'saw', 'launcher', 'floor', 'platform', 'lift']) { picLeft++; loadPic(`assets/wasteland/${k}.webp`, (m) => { if (m) PICS[k] = m; if (!--picLeft) picN++; }); }
 const pic = (k) => PICS[k] || null;
 function setPic(q, k, ax, ay, x, y, sx, sy = sx) { const m = PICS[k]; q.drawImage(m, x - ax * sx, y - ay * sy, m.width * sx, m.height * sy); } // 把图上的 (ax, ay) 对准画布的 (x, y)
 function stoneFill(q, x, y, w, h, a = 1) { // 石墙材质：按世界坐标平铺，相邻的石块接得上

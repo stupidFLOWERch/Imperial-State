@@ -50,5 +50,4 @@ function props() {
   // 裂口里的眼睛
   g.save(); g.translate(-1390, 900); pf(path('M-96 0Q-104 -210 0 -226Q106 -206 98 0Z'), '#05040c', '#6e5cad', 5); const bl = Math.sin(T * .9) > .97 ? .1 : 1; el(-24, -112, 15, 11 * bl, '#ffe07a'); el(24, -112, 15, 11 * bl, '#ffe07a'); el(-24, -112, 4, 10 * bl, '#05040c'); el(24, -112, 4, 10 * bl, '#05040c'); g.restore();
   // 斗技场的门
-  if (doors === 1) for (const x of [AL - 40, AR]) { g.fillStyle = '#171520'; g.fillRect(x, 500, 40, 400); g.strokeStyle = '#e8c26a'; g.lineWidth = 4; for (const k of [8, 20, 32]) { g.beginPath(); g.moveTo(x + k, 500); g.lineTo(x + k, 900); g.stroke(); } }
 }
