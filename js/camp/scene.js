@@ -1,8 +1,8 @@
 // ---------- 军营里会动的东西 ----------
-const SCONCE = [[3030, 700], [3560, 690], [4200, 690], [5020, 700], [6200, 680], [6760, 690], [7560, 680], [8330, 680], [8960, 660], [9290, 660], [4980, 1560], [5960, 1560], [6880, 1560], [7700, 1560], [8800, 300], [10010, 300], [10840, 300], [11300, 300], [7180, 300]].map(cxy), CFIRE = [CX + 1400 + 80, 840]; // 墙上的火把；营火
+const SCONCE = [[3030, 700], [3560, 690], [4200, 690], [5020, 700], [6200, 680], [6760, 690], [7560, 680], [8330, 680], [8960, 660], [9290, 660], [4980, 1560], [5960, 1560], [6880, 1560], [7700, 1560], [8800, 300], [10010, 300], [10840, 300], [11300, 300], [7180, 300]].map(cxy), CFIRE = [CX + 1400 + 80, 840], fireLit = (s) => lampOn(areaLamp(s[0], s[1])); // 墙上的火把；营火。那一片的灯盏点亮了，它们才一起烧起来
 function campLights(L) { // 火把的光
-  for (const s of SCONCE) if (onView(s[0], 200) && s[1] > cam.y - 200 && s[1] < cam.y + H + 200) L.push([LIGHT.torch, s[0], s[1] - 12 - LIGHT.torch.y * .5, .8, .5]);
-  if (onView(CFIRE[0])) L.push([LIGHT.fire, CFIRE[0], CFIRE[1] + 90, .8, .8]); if (orb) L.push([LIGHT.fire, orb.x, orb.y + 60, .8, .6]);
+  for (const s of SCONCE) if (fireLit(s) && onView(s[0], 200) && s[1] > cam.y - 200 && s[1] < cam.y + H + 200) L.push([LIGHT.torch, s[0], s[1] - 12 - LIGHT.torch.y * .5, .8, .5]);
+  if (fireLit(CFIRE) && onView(CFIRE[0])) L.push([LIGHT.fire, CFIRE[0], CFIRE[1] + 90, .8, .8]); if (orb) L.push([LIGHT.fire, orb.x, orb.y + 60, .8, .6]);
 }
 function smallFlame(x, y, s, o = 0) { // 小火苗
   g.save(); g.globalCompositeOperation = 'lighter'; glow(x, y - 8 * s, 34 * s * pulse(LIGHT.torch, x), '#ff9d3c', .5); g.restore(); for (const [k, c] of [[1, '#ff8a2a'], [.68, '#ffc65a'], [.38, '#fff3c4']]) { const w = Math.sin(T * 7 + x + o) * 3 * k * s, h = (25 + Math.sin(T * 11 + x * 2) * 4) * k * s, a = 8.5 * k * s; pf(path(`M${x - a} ${y - 3}Q${x - a * 1.2} ${y - h * .45} ${x + w} ${y - h}Q${x + a * 1.2} ${y - h * .45} ${x + a} ${y - 3}Q${x} ${y + 5 * s} ${x - a} ${y - 3}Z`), c); }
@@ -18,8 +18,8 @@ function campProps() {
   for (const [x, y] of [[60, 900], [700, 900], [960, 840], [2210, 840], [2760, 840]]) holyFlag(CX + x, y);
   if (onView(CX + 760, 100)) stele(CX + 760, 900);
   // 营火
-  if (onView(CFIRE[0], 100)) { const [x, y] = CFIRE; hair(OUT, 11, [x - 26, y - 2, 50, -9], [x + 26, y - 2, -50, -9]); hair('#6a4e37', 6, [x - 26, y - 2, 50, -9], [x + 26, y - 2, -50, -9]); smallFlame(x - 9, y - 8, 1.2, 2); smallFlame(x + 10, y - 8, 1.1, 5); smallFlame(x, y - 8, 1.8); }
-  for (const [x, y] of SCONCE) if (onView(x, 60)) { hair(OUT, 9, [x, y + 26, 0, -26]); hair('#7a6242', 4.6, [x, y + 26, 0, -26]); pf(path(`M${x - 11} ${y - 6}H${x + 11}L${x + 6} ${y + 8}H${x - 6}Z`), '#8d7348', OUT, 3); smallFlame(x, y - 6, .95); }
+  if (onView(CFIRE[0], 100)) { const [x, y] = CFIRE; hair(OUT, 11, [x - 26, y - 2, 50, -9], [x + 26, y - 2, -50, -9]); hair('#6a4e37', 6, [x - 26, y - 2, 50, -9], [x + 26, y - 2, -50, -9]); if (fireLit(CFIRE)) { smallFlame(x - 9, y - 8, 1.2, 2); smallFlame(x + 10, y - 8, 1.1, 5); smallFlame(x, y - 8, 1.8); } }
+  for (const [x, y] of SCONCE) if (onView(x, 60)) { hair(OUT, 9, [x, y + 26, 0, -26]); hair('#7a6242', 4.6, [x, y + 26, 0, -26]); pf(path(`M${x - 11} ${y - 6}H${x + 11}L${x + 6} ${y + 8}H${x - 6}Z`), '#8d7348', OUT, 3); if (fireLit([x, y])) smallFlame(x, y - 6, .95); }
   // 大吊桥和主堡铁闸
   if (onView(CX + 5550, 760)) { const k = save.gate ? clamp((T - gateT) / 1.1, 0, 1) : 0, e = k * k, a = -Math.PI / 2 * (1 - e) * .97, [bx, by, bw] = BRIDGE; g.save(); g.translate(bx + bw, by + 12); // 桥从主堡那一头放下来
     for (const u of [.42, .86]) hair(OUT, 4, [-8, -330, -Math.cos(a) * bw * u + 8, 330 + Math.sin(a) * bw * u]); g.rotate(-a); g.drawImage(baked('bridge', bw + 20, 60, 10, 20, () => { for (let i = 0; i < bw / 35; i++) vol(`M${i * 35} -12H${i * 35 + 33}V12H${i * 35}Z`, i % 2 ? '#775639' : '#654a33', -12, 14, .5, 3); hair(OUT, 9, [0, 14, bw, 0]); hair('#59402c', 5, [0, 14, bw, 0]); for (let i = 0; i < 7; i++) el(50 + i * 100, 0, 4, 4, '#a9a48f', OUT, 2); }), -bw - 10, -20, bw + 20, 60); g.restore();

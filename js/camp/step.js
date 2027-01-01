@@ -1,7 +1,7 @@
 // ---------- 军营每一步 ----------
 let volley = []; // 连弩：排着队等射出去的箭
 function campStep(dt) {
-  dark = Math.max(0, dark - dt); elevStep(dt);
+  elevStep(dt);
   if (p.x < CX - 60) { goTo(OUTX - 130, 300, null, -1); return; } // 往回走就回到荒原
   if (p.x > CX + CEND + 10) { goTo(4600, 900, null, 1); return; } // 走到城墙尽头，就是光明皇城
   if (Math.floor(T / 3) !== Math.floor((T - dt) / 3)) for (const e of TURRET) if (Math.abs(p.x - e[0]) < 1100 && Math.abs(p.y + 26 - e[1]) < 260) for (let i = 0; i < 3; i++) volley.push({ e, t: i * .17 });

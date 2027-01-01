@@ -85,6 +85,7 @@ function heroPic(run) { // 原点在脚底中间，已经按 dir 翻好面
   const w = p.fw = lerp(p.fw || 0, p.wind > 0 && !p.ground ? 1 : 0, .1); if (mode === 'play') heroBits(cl, p.wind > 0 && w > .4); heroWatch();
   const [n, abs, back] = heroFrame(run), lying = /^nap[345]$/.test(n), F = HF[n], hx = F[6] * (back ? -1 : 1), hy = F[7] + 34;
   if (!dead) { glow(hx, hy, 86 + op * 30, '#ffb95a', (.2 + op * .2) * k + .05); glow(hx, hy, 46, '#ffe2a0', .36 * k); if (p.ground && !(p.sy > .01)) { g.save(); g.scale(1, .24); glow(2, 0, 34, '#ffc45e', .5 * k); g.restore(); } }
+  if (!dead && !p.ground) flyWings(-9, -33, (T - (p.wg ?? -9)) / .5);
   const sword = HP.needle && !dead && F[8] !== undefined && !(np && (np.blade || np.hang && p.faint)) && !p.heal && !/^heal[1-4]/.test(n), dim = dead ? 0 : (1 - k) * .55;
   g.save(); if (np && np.hang && !p.faint) g.rotate(np.rot * (p.dz > 0 ? -.5 : .3)); if (abs) g.scale(p.dir, 1); if (back) g.scale(-1, 1); if (!run && p.ground && !lying && !dead) { const b = Math.sin(T * 2.2) * .008; g.scale(1 - b, 1 + b); } if (w > .05) g.rotate(Math.sin(T * 2.4) * .07 * w);
   if (lying && !p.faint) { g.translate(-12, 0); g.scale(.88, .88); } if (/^runU/.test(n)) { g.translate(0, -runHop(n)); runLegs(n, dim); } frame(n, dim); if (sword) heldNeedle(n, F, k, dim);

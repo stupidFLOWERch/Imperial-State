@@ -54,6 +54,6 @@ function havenProps() {
     for (const l of LANTERN) lantern(l);
   }
   const bob = Math.sin(T * 1.7) * 1.1; if (onView(HX + 4090, 120)) g.drawImage(baked('smith', 110, 130, 55, 115, smithArt), HX + 4035, 785 + bob, 110, 130);
-  if (onView(HX + 2960, 120)) { const z = !!save.beast; g.drawImage(baked('cub' + z, 100, 90, 50, 74, () => cubArt(z)), HX + 2910, 826 - bob * .7, 100, 90); if (z) { const u = T * .4 % 1; g.globalAlpha = 1 - u; text('z', HX + 2990 + u * 14, 836 - u * 30, 15 + u * 8, '#fff3cf'); g.globalAlpha = 1; } }
+  if (onView(HX + 2960, 120)) { const z = !!save.beast && lampOn('home'); g.drawImage(baked('cub' + z, 100, 90, 50, 74, () => cubArt(z)), HX + 2910, 826 - bob * .7, 100, 90); if (z) { const u = T * .4 % 1; g.globalAlpha = 1 - u; text('z', HX + 2990 + u * 14, 836 - u * 30, 15 + u * 8, '#fff3cf'); g.globalAlpha = 1; } }
 }
 function havenLights(L) { for (const l of LANTERN) if (l.n < hLit() && onView(l.x, 200)) L.push([LIGHT.torch, l.x, l.y + 24 - LIGHT.torch.y * .4, .32, .36]); }

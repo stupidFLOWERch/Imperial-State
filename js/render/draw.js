@@ -1,5 +1,5 @@
 function draw() {
-  if (mode === 'menu' && title && titleArt()) return; if (mode === 'gain' && gift.t > GAIN.in) { drawGain(); return; }
+  if (mode === 'menu' && title && titleArt()) return;
   const c = palette(cam.x + W / 2); g.setTransform(S, 0, 0, S, 0, 0); const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, c[0]); sky.addColorStop(1, c[1]); g.fillStyle = sky; g.fillRect(0, 0, W, H);
   if (camp()) campBack(c); else if (wild()) wildBack(c); else {
   const mx = W * .62 - cam.x * .025; glow(mx, 170, 330, '#fff1c4', .3); el(mx, 170, 74, 74, '#f7ebc8'); el(mx - 22, 150, 12, 12, '#e2d3a6'); el(mx + 22, 192, 17, 17, '#e2d3a6');
@@ -28,7 +28,7 @@ function draw() {
   if (note && mode === 'play') { tipBox(W / 2, 652, note.s, clamp(note.t * 2, 0, 1)); }
   if (mode === 'talk') { const x = W / 2 - 400; plate(x, 490, 800, 170); const { me, s: q } = lineOf(talk), n = Math.floor(talk.n || 0); if (me) { g.save(); g.translate(x + 716, 508); g.scale(1.5, 1.5); heroHead({ f: Math.sin(T * 8) * 1.6, k: p.k ?? 1 }); g.restore(); } text(me ? '小精灵' : talk.who, x + 36, 536, 26, me ? '#fff0c0' : '#ffd98a', 'left'); wrap(q, x + 36, 580, 728, opt.lang === 'en' ? 26 : 28, '#fbf5e6', 36, n); if (n >= q.length) { g.globalAlpha = .65 + Math.sin(T * 4) * .3; text('按 {use} 继续', x + 764, 640, 19, '#cfc6b2', 'right'); g.globalAlpha = 1; } }
   if (mode === 'map') { if (camp()) campMap(); else if (haven()) havenMap(); else if (wild()) wildMap(); else mapView(); } else if (mode === 'play' && K.peek) peekMap(); else mapT = T; if (fade > 0) { g.globalAlpha = fade; g.fillStyle = '#05070d'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
-  if (mode === 'gain') drawGain();
+  if (mode === 'learn') drawLearn();
   if (mode === 'dead') { g.globalAlpha = heroOn() ? clamp((deadT - .95) / .65, 0, 1) : clamp(deadT - .5, 0, 1); g.fillStyle = '#05070d'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   if (mode === 'end') { g.globalAlpha = clamp(deadT, 0, 1); g.fillStyle = '#05040c'; g.fillRect(0, 0, W, H); text('试玩到这里', W / 2, 320, 60, '#fff3cf'); text('下一站：永夜秘境，刺客猫', W / 2, 376, 28, '#c9b8f0'); text(tr('光屑') + ' ' + save.coins + '    ' + tr('按 {use} 回到苔原'), W / 2, 440, 24, '#e6ddca'); g.globalAlpha = 1; }
 }

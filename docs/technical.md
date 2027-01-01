@@ -18,13 +18,14 @@
 | `js/haven` | 苏醒之地和旅者营地：地形、人物、营地的灯、画面 |
 | `js/camp` | 圣卫军营：地图、机关、守军、气死狗、画面 |
 | `js/render` | 通用画法、界面、光照、微调参数、每帧画面 |
-| `js/ui` | 主页面、暂停菜单、“能力获得”画面 |
+| `js/ui` | 主页面、暂停菜单、学会新能力的教学图 |
 | `js/main.js` | 读存档、开始循环，必须最后加载 |
 
 这些是按顺序加载的普通脚本，不是 `import` / `export` 模块，因为浏览器不让双击打开的网页加载那种模块。所以：
 
 - 所有文件共用同一批名字，新名字不能和别的文件重复。
 - 加新文件时，要在 `index.html` 里加一行 `<script>`，放在它用到的东西后面。打包脚本会自动收进 `js/` 和 `css/` 里的文件。
+- 测试存档：双击 [test-knight.html](../test-knight.html) 会从气死狗门前的灯盏开始，不影响三个存档位。名单在 `js/main.js` 的 `TEST`。
 
 下表的文件都在 `js/` 里。
 
@@ -37,7 +38,10 @@
 | `UI` `pick` `goBack` | `ui/menu.js` | 菜单的音效（移动、确定、返回、滑动、暂停、开始）、选中时的闪光、返回上一页。菜单里 `Z` / 回车确定，`X` / `Esc` 返回；`UP` 记着每页返回到哪里 |
 | `titleArt` `HOME` | `ui/title-art.js` | 主页背景：`assets/ui/title.webp` 加上火光、火星、薄雾、落叶；图没载入时用回荒原实景 |
 | `ICON` `uiIcon` | `ui/title-art.js` | 图标集 `assets/ui/icons.webp`，每格 96px。菜单里用 `btn(…, { i: 'gear' })` 选图标，图标的小动作写在 `css/style.css` |
-| `gift` `gainStep` `drawGain` | `ui/gain.js` | 拿到新能力的整页画面。设 `gift = { t: 0 }` 就会打开，游戏停住，按跳跃、互动、攻击或 Enter 关掉。底图 `assets/ui/ability.webp` 没有字，字都由代码写 |
+| `wing` `wingStep` `drawWing` | `wasteland/oldroad.js` | 气死狗掉出来的羽毛：飘落、捡起、画出来。速度和落点在 `FALL`，图由 `quill` 画 |
+| `areaLamp` `gloom` `BLIND` `GLOOM` | `wasteland/map.js` | 哪一片归哪盏灯管、没点灯时多暗。加新灯盏或新地图时，要在 `areaLamp` 里划好范围 |
+| `learn` `drawLearn` `DEMO` | `ui/learn.js` | 学会能力时的教学图。设 `learn = { t: 0 }` 就会打开，游戏停住，按互动、跳跃、攻击或 Enter 关掉 |
+| `quill` `lightFlower` `flyWings` | `ui/learn.js` | 羽毛、二段跳踏出来的花、背后闪一下的翅膀。教学图和游戏里用的是同一套 |
 | `goldFrame` `plate` `keyCap` `hudBulb` | `render/hud.js` `render/tips.js` | 黑金风格的对话框、按键和血量灯泡；颜色在 `TIP` |
 | `sfx` `crack` `hum` | `core/audio.js` | 音调、噪声、回血蓄力声 |
 | `FEEL` `impact` | `core/feel.js` | 手感参数、命中反馈 |

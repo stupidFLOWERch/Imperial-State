@@ -36,7 +36,7 @@ const SAW = [[2460, 470, 268, .95, 2.3], [4330, 30, 214, 1, 2], [1650, 1640, 240
 const EMIT = [[4720, 866], [5100, 866], [6530, 1926]].map(wx); // 箭矢机关
 const WIND = [[5600, 250, 180, 650], [6960, 470, 170, 1490], [574, 790, 132, 1170, 'fa']].map(wx), winds = () => WIND.filter((w) => !w[4] || save[w[4]]); // 上升气流：都能直接把人送到上面，不用二段跳；第 5 个值：要先点亮那座烽火台
 const JAR = [[3400, 1356], [4060, 256], [150, 1916], [5790, -244], [9250, -234], [8230, 1916]].map(wx); // 藏起来的光屑瓶
-const SHRINE = [WX + 5400, 900]; // 空了的祭台：光翼被气死狗带走了，打赢它才拿得到
+const SHRINE = [WX + 5400, 900]; // 空了的祭台：羽毛被气死狗带走了，打赢它才拿得到
 // 两座烽火台：都亮了，战兽门前的黑雾才会散
 const FIRES = [{ k: 'fa', x: WX + 330, y: 1960 }, { k: 'fb', x: WX + 2560, y: -460 }], FOGX = WX + 10250, fogUp = () => !save.beast && !(save.fa && save.fb);
 for (const f of FIRES) USE.push({ id: f.k, x: f.x, y: f.y, t: '点亮烽火台', fire: f, off: () => save[f.k] }); // 亮了以后就没有提示
@@ -48,6 +48,13 @@ function liftStep() { // 站在上面的人会跟着走
   for (const l of LIFT) { const x = lerp(l.a, l.b, (1 - Math.cos(T * l.v + l.o)) / 2), d = x - l.x, on = p.ground && Math.abs(p.y + 60 - l.y) < 1 && p.x + 34 > l.x && p.x < l.x + l.w; l.x = x; if (on || hitR(p, { x, y: l.y, w: l.w, h: 34 })) p.x += d; }
 }
 let shots = [], quakes = [], trail = [], beast = null, dark = 0, roomNow = -1;
+// 灯全灭了：每一片地方都暗着，点亮那一片的灯盏才亮起来，以后一直亮着
+const BLIND = .92, GLOOM = .78; // 没亮灯时有多暗：开场地区、后面的地区（要看得清怪物和陷阱，所以没那么暗）
+function areaLamp(x = p.x + 17, y = p.y + 30) { // 这个位置归哪一盏灯管，不填就是主角站的地方
+  if (haven()) return 'home'; if (camp()) return y < 430 && x > CX + 5850 ? 'camp3' : x < CX + 5200 ? 'camp1' : 'camp2';
+  if (x < WX + 900) return 'home'; if (y > 1480) return x > WX + 8380 ? 'old' : 'deep'; return x < WX + 6700 ? 'ring' : 'gate';
+}
+const seeing = () => !wild() || lampOn(areaLamp()), gloom = () => seeing() ? 0 : !haven() ? GLOOM : p.faint ? 1 : BLIND;
 const wsolids = () => [...FLOORS.filter((f) => f.s < 2).map((f) => f.r), ...LIFT.map((l) => [l.x, l.y, l.w, 34]), ...(save.fa ? [] : [[WX + 540, 900, 200, 40]]), ...(save.beast ? [] : [[OUTX - 70, -900, 50, 1200]]), ...(fogUp() ? [[FOGX, -900, 50, 1200]] : []), ...(riftShut() ? [RIFT] : []), ...crackSolids()];
 const sawAt = (s) => { const a = Math.sin(T * s[4]) * s[3]; return [s[0] + Math.sin(a) * s[2], s[1] + Math.cos(a) * s[2], a]; };
 

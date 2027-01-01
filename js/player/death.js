@@ -16,7 +16,8 @@ function lostStep() { // 要先看 mode：被打死的那一步也会跑到这�
 }
 // 二段跳：脚下踩出一圈光，留在原地散开
 function drawRings() {
-  for (const f of fx) if (f.ring) {
+  for (const f of fx) if (f.flower) lightFlower(f.x, f.y, f.t / f.l, 1.1); // 二段跳踏出来的花
+  for (const f of fx) if (f.ring && !f.flower) {
     const k = f.t / f.l, e = 1 - (1 - k) ** 3, a = 1 - k * k, w = 15 + e * 31; glow(f.x, f.y, 44, '#ffd98c', .75 * a); g.save(); g.globalAlpha = a;
     if (k < .5) el(f.x, f.y, w * .8, w * .2, `rgba(255,246,208,${.55 * (1 - k * 2)})`);
     g.beginPath(); g.ellipse(f.x, f.y, w, w * .27, 0, 0, TAU); g.strokeStyle = '#ffc45e'; g.lineWidth = 6 * (1 - k) + 1; g.stroke(); g.strokeStyle = '#fffbe6'; g.lineWidth = 2.6 * (1 - k) + .6; g.stroke(); g.restore();

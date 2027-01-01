@@ -39,7 +39,7 @@ function hero(dt) {
   else {
     if (free && !p.heal) { p.vx = lerp(p.vx, mx * 330, 1 - Math.exp(-(p.ground ? 22 : 14) * dt)); if (mx && p.atk <= 0) p.dir = mx; }
     if (p.buf > 0 && (p.ground || p.coy > 0) && free && !p.heal) { if (p.ground) stepOn(-6, 8); p.vy = -930; p.buf = p.coy = 0; p.ground = false; p.sq = -.25; p.jumping = true; sfx(300, 520, .12); puff(p.x + 17, p.y + 60, 5, '#c5d6cf', 90, .35); }
-    else if (P.jump && !p.ground && save.dj && p.dj && free && !p.heal) { p.vy = -800; p.dj = false; p.buf = 0; p.jumping = true; p.sq = -.22; sfx(420, 760, .14); fx.push({ ring: true, x: p.x + 17, y: p.y + 62, t: 0, l: .36 }); puff(p.x + 17, p.y + 60, 5, '#fff0b8', 120, .35); }
+    else if (P.jump && !p.ground && save.dj && p.dj && free && !p.heal) { p.vy = -800; p.dj = false; p.buf = 0; p.jumping = true; p.sq = -.22; sfx(420, 760, .14); p.wg = T; fx.push({ ring: true, x: p.x + 17, y: p.y + 62, t: 0, l: .36 }, { ring: true, flower: true, x: p.x + 17, y: p.y + 66, t: 0, l: .8 }); puff(p.x + 17, p.y + 60, 5, '#fff0b8', 120, .35); }
     if (p.jumping && !K.jump && p.vy < -330) { p.vy = -330; p.jumping = false; } if (p.vy >= 0) p.jumping = false;
     p.vy = Math.min(p.vy + 2400 * dt, 1000); if (wild()) inWind(dt);
   }

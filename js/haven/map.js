@@ -26,13 +26,18 @@ function homeLight() { // 第一次走近营地的灯：它自己亮了，天色
 }
 const GASP = ['哎呀！亮……亮了？！', '我守了这么久，它一次都没亮过……', '灯……认得你？'];
 function havenFoes() { foes.push({ k: 'boar', x: HX + 1000, y: 1456, w: 64, h: 44, hp: 3, a: HX + 800, b: HX + 1360, hx: HX + 1000, hy: 1456, vx: 0, vy: 0, dir: -1, s: 'walk', t: 0, fl: 0, kb: 0, cd: 0, mad: 0 }); } // 下层只有一只来回走的野猪
-// 挂灯：每走完一段路，营地就多亮几盏
-const LANTERN = [], hLit = () => (lampOn('home') ? 2 : 0) + (lampOn('ring') ? 1 : 0) + (save.beast ? 2 : 0) + (save.boss ? 2 : 0), POLE = [[2660, 250], [3010, 290], [3450, 290], [3900, 260]].map(hxy);
-for (let i = 0; i < 3; i++) { const [a, h] = POLE[i], [b, k] = POLE[i + 1]; for (const u of i === 1 ? [.2, .5, .8] : [.33, .67]) LANTERN.push({ x: lerp(a, b, u), y: 900 - lerp(h, k, u) + 4 * 52 * u * (1 - u), n: 0 }); }
-[3, 2, 4, 1, 5, 0, 6].forEach((i, n) => { LANTERN[i].n = n; }); // 从灯盏中间往两边亮
+// 挂灯：一张地图一盏，走完那张地图就亮。营地的灯没亮时全是灭的。做了新地图，就在 MAPDONE 里加一行；超过 7 张会自动多挂几盏
+const MAPDONE = [
+  () => lampOn('home'), // 苏醒之地和旅者营地：营地的灯亮了
+  () => save.beast,     // 九天荒原：打赢荒原战兽
+  () => save.boss       // 圣卫军营：打赢气死狗
+];
+const LANTERN = [], hLit = () => lampOn('home') ? MAPDONE.filter((f) => f()).length : 0, POLE = [[2660, 250], [3010, 290], [3450, 290], [3900, 260]].map(hxy);
+{ const n = Math.max(7, MAPDONE.length), side = Math.floor(n / 3); for (let i = 0; i < 3; i++) { const [a, h] = POLE[i], [b, k] = POLE[i + 1], m = i === 1 ? n - side * 2 : side; for (let j = 1; j <= m; j++) { const u = j / (m + 1); LANTERN.push({ x: lerp(a, b, u), y: 900 - lerp(h, k, u) + 4 * 52 * u * (1 - u), n: 0 }); } } }
+LANTERN.map((l, i) => [Math.abs(i - (LANTERN.length - 1) / 2), l]).sort((a, b) => a[0] - b[0]).forEach(([, l], n) => { l.n = n; }); // 从灯盏中间往两边亮
 // 营地里的人。婆婆的对白在 wasteland/story.js
 const FOLK = {
-  smith: { who: '补灯匠', start: [['这些灯我修了三年。零件一个不少，就是不亮。', '>也许它们只是累了。', '……你这话，跟我师父说的一模一样。'], ['往东走就是九天荒原。', '路上要是看见熄了的灯盏，替我碰一碰它。', '>碰一碰就好？', '别人碰没用。你嘛……说不定。']], beast: [['今天又有两盏自己亮了。我发誓，我碰都没碰。', '>它们睡醒了。', '那我也该睡一觉了。三年来头一回。']], rest: '慢走。灯坏了就拿来，不收钱。' },
+  smith: { who: '补灯匠', start: [['这些灯我修了三年。零件一个不少，就是不亮。', '>也许它们只是累了。', '……你这话，跟我师父说的一模一样。'], ['往东走就是九天荒原。', '路上要是看见熄了的灯盏，替我碰一碰它。', '>碰一碰就好？', '别人碰没用。你嘛……说不定。']], beast: [['今天又有一盏自己亮了。我发誓，我碰都没碰。', '>它睡醒了。', '那我也该睡一觉了。三年来头一回。']], rest: '慢走。灯坏了就拿来，不收钱。' },
   cub: { who: '睡不着的小刺猬', start: [['我数到三千只羊了。', '>有用吗？', '羊也睡不着。'], ['你身上好亮呀……我可以靠近一点吗？', '>好。', '（它打了一个很小很小的哈欠。）']], beast: [['（它缩成一个小球，睡着了。）', '（怀里抱着一盏很小的灯。）']], rest: '三千零一，三千零二……' }
 };
 function folkTalk(id) {

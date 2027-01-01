@@ -13,7 +13,7 @@ function readSlot(n) { // 读一个存档，顺便把旧格式补齐；空的就
   if (!o.mv && o.lost && o.lost.x > WX + 6700) s.lost = { ...o.lost, x: o.lost.x + 4200 }; return s;
 }
 const freeSlot = () => SLOTS.find((n) => !readSlot(n)), lastSlot = () => readSlot(opt.slot) ? opt.slot : SLOTS.find(readSlot); // 第一个空位；上次玩的存档
-const useSlot = (n) => { slot = opt.slot = n; saveOpt(); };
+const useSlot = (n) => { slot = n; if (SLOTS.includes(n)) { opt.slot = n; saveOpt(); } }; // 测试存档（main.js 的 TEST）不记成上次玩的存档
 const wipeSlot = (n) => { try { localStorage.removeItem(slotKey(n)); } catch (e) {} };
 let mode = 'menu', T = 0, stop = 0, shake = 0, foes = [], bits = [], coins = [], waves = [], boss = null, orb = null, doors = 0;
 let banner = null, talk = null, note = null, fade = 0, deadT = 0, zone = -1, near = null, end = false;
@@ -21,8 +21,8 @@ const p = {}, cam = { x: 0, y: 380 };
 function spawn() {
   const [x, y] = BENCH[save.bench];
   Object.assign(p, { x: x - 17, y: y - 60, w: 34, h: 60, vx: 0, vy: 0, dir: 1, hp: HPM(), en: p.en || 0, ground: true, coy: 0, buf: 0, atk: 0, cd: 0, aim: 'side', hit: new Set(), inv: 0, lock: 0, dash: 0, dcd: 0, air: true, heal: 0, safe: [x - 17, y - 60], spot: [x - 17, y - 60], sq: 0, walk: 0, faint: save.bench === 'wake' && !save.lit, out: 0, wake: 0, woke: -9 });
-  motes = []; prints = []; p.rest = p.sit = p.ign = null; p.sy = p.sp = p.sh = p.sz = p.dz = p.rk = p.rg = p.rl = 0; p.fin = p.hl = -9; p.stun = 0; p.down = -1; mutter = atkTip = onceTip = gift = null; for (const m of MUTTER) { m.near = false; m.n = 0; }
-  populate(); cam.x = p.x - W / 2; cam.y = clamp(p.y - 440, wild() ? -1000 : -160, wild() ? 1740 : 345); dark = wild() && !save.lit ? 1 : 0; trail = []; doors = 0; stop = slow = after = 0; fx = [];
+  motes = []; prints = []; p.rest = p.sit = p.ign = null; p.sy = p.sp = p.sh = p.sz = p.dz = p.rk = p.rg = p.rl = 0; p.fin = p.hl = -9; p.stun = 0; p.down = -1; mutter = atkTip = onceTip = wing = learn = null; for (const m of MUTTER) { m.near = false; m.n = 0; }
+  populate(); cam.x = p.x - W / 2; cam.y = clamp(p.y - 440, wild() ? -1000 : -160, wild() ? 1740 : 345); dark = gloom(); trail = []; doors = 0; stop = slow = after = 0; fx = [];
 }
 let back = []; // 休息后要回来、但还在画面里的小怪：等玩家看不到那里才出现
 function refill() { // 休息：活着的小怪留在原地、只补血；被打倒的重新放回，但不在玩家眼前冒出来

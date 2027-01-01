@@ -1,7 +1,7 @@
 // ---------- 荒原每一步 ----------
 function wildStep(dt) {
   if (!wild()) { dark = Math.max(0, dark - dt); return; }
-  if (!camp()) dark = lerp(dark, save.lit ? 0 : p.faint ? 1 : .5, 1 - Math.exp(-(save.lit ? 1.6 : p.faint ? 20 : .9) * dt)); // 睡着时一片漆黑；站起来以后，自己的光让四周微微亮一点
+  dark = lerp(dark, gloom(), 1 - Math.exp(-(p.faint ? 20 : seeing() ? 1.3 : 1.6) * dt)); // 慢慢变暗、慢慢亮起来
   if (p.ground && Math.abs(p.vx) > 40 && (!trail.length || Math.abs(trail[trail.length - 1].x - p.x - 17) > 12)) trail.push({ x: p.x + 17, t: GRASS.life, s: WSOLID.find((s) => !s[4] && s[1] === p.y + 60 && p.x + 34 > s[0] && p.x < s[0] + s[2]) }); // s：脚下这块长草的地；石头上不亮
   for (const q of trail) q.t -= dt; trail = trail.filter((q) => q.t > 0);
   for (const f of FLOORS) { const on = p.ground && p.y + 60 === f.r[1] && p.x + 34 > f.r[0] && p.x < f.r[0] + f.r[2];
