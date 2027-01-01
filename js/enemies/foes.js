@@ -1,7 +1,12 @@
 // ---------- 小怪 ----------
+const unseen = () => p.hid > 0 || doors > 0; // 小怪看不到你：正在休息，或正在打 boss
+function shoo(x0, x1) { // boss 关的门一关：跟进来的小怪回自己的地方，飞在半空的枪和箭也清掉
+  shots = []; volley = [];
+  for (const e of foes) { if (e.k === 'jar' || e.hx === undefined) continue; e.mad = 0; e.on = false; if (e.x + e.w > x0 - 60 && e.x < x1 + 60) { puff(e.x + e.w / 2, e.y + e.h / 2, 12, '#c5d6cf', 180, .6); Object.assign(e, { x: e.hx, y: e.hy, vx: 0, vy: 0, kb: 0, s: 'walk', t: 0 }); } }
+}
 function enemies(dt) {
   backStep();
-  const hid = p.hid > 0; // 正在休息：不追、不打
+  const hid = unseen(); // 不追、不打
   for (const e of foes) {
     if (hid) { e.mad = 0; if (['wind', 'aim', 'call', 'throw'].includes(e.s)) { e.s = 'walk'; e.t = 0; } } // 正要出手的也停下来
     e.t += dt; e.fl = Math.max(0, e.fl - dt); e.kb = lerp(e.kb, 0, 1 - Math.exp(-9 * dt));
@@ -17,7 +22,7 @@ function enemies(dt) {
       e.vx = lerp(e.vx, tx / d * sp, 2.5 * dt); e.vy = lerp(e.vy, ty / d * sp, 2.5 * dt); if (dx) e.dir = Math.sign(dx);
       e.x += (e.vx + e.kb) * dt; e.y += (e.vy + Math.sin(e.t * 4) * 34) * dt;
     }
-    if (e.k !== 'jar' && hitR(p, { x: e.x + 6, y: e.y + 6, w: e.w - 12, h: e.h - 8 })) { if (hid) p.hid = Math.max(p.hid, .3); hurt(e.x + e.w / 2); } // 保护快结束时怪还贴在身上：等它离开
+    if (e.k !== 'jar' && !doors && hitR(p, { x: e.x + 6, y: e.y + 6, w: e.w - 12, h: e.h - 8 })) { if (hid) p.hid = Math.max(p.hid, .3); hurt(e.x + e.w / 2); } // 保护快结束时怪还贴在身上：等它离开
   }
 }
 

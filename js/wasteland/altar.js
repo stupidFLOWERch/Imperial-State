@@ -5,7 +5,7 @@ const ALTARS = {
   gold: { top: ['#f6ecd2', '#d2c2a0'], left: ['#d8caa8', '#a8987a'], right: ['#a99a7e', '#776a55'], line: '#33291d', carve: '#e0b45e', dent: '#8d7b5c', moss: null },               // 光明皇城 · 鎏金白石
   dark: { top: ['#58536a', '#3c384c'], left: ['#3b374a', '#262330'], right: ['#2a2736', '#191722'], line: '#0d0b13', carve: '#8f76c4', dent: '#1b1826', moss: null, violet: true }    // 永夜暗影 · 幽影黑石（还没有地方用到）
 };
-const LITAT = {}, lampOn = (id) => id === 'lamp1' ? !!save.lit : save.lamps.includes(id), lampK = (id) => lampOn(id) ? clamp((T - (LITAT[id] ?? -9)) / .35, 0, 1) : 0; // 点亮以后，火苗用 0.35 秒长大
+const LITAT = {}, lampOn = (id) => save.lamps.includes(id), lampK = (id) => lampOn(id) ? clamp((T - (LITAT[id] ?? -9)) / .35, 0, 1) : 0; // 点亮以后，火苗用 0.35 秒长大
 const poly = (...a) => { let d = 'M' + a[0] + ' ' + a[1]; for (let i = 2; i < a.length; i += 2) d += 'L' + a[i] + ' ' + a[i + 1]; return new Path2D(d + 'Z'); };
 function altarBake(k, x0, y0, x1, y1, fn) { // 一层祭坛贴图；x0..y1 是设定图坐标里的范围
   const z = ALTAR.k * 3; return sprite('altar' + k, Math.ceil((x1 - x0) * z), Math.ceil((y1 - y0) * z), (q) => { q.scale(z, z); q.translate(-x0, -y0); q.lineCap = q.lineJoin = 'round'; fn(q); });

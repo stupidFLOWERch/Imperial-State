@@ -19,7 +19,7 @@ function lob(e) { // 算出能丢中玩家的速度；会撞到墙或平台就�
 }
 function campFoe(e, dt) {
   const q = e.mad > 0 ? 1.3 : 1; e.mad = Math.max(0, e.mad - dt); e.cd = Math.max(0, e.cd - dt);
-  const dx = p.x + 17 - (e.x + e.w / 2), dy = p.y + 30 - (e.y + e.h / 2), hid = p.hid > 0, level = !hid && Math.abs(dy) < 70, to = Math.sign(dx) || 1; let edge = 0;
+  const dx = p.x + 17 - (e.x + e.w / 2), dy = p.y + 30 - (e.y + e.h / 2), hid = unseen(), level = !hid && Math.abs(dy) < 70, to = Math.sign(dx) || 1; let edge = 0;
   if (e.k === 'guard' || e.k === 'hound') { // 都是先预备、再往前冲；步兵冲完会喘气，盾犬撞到尽头会晕。这时候最好打
     const h = e.k === 'hound';
     if (e.s === 'walk') { e.vx = e.dir * (h ? 48 : 62) * q; if (level && e.cd <= 0 && Math.abs(dx) < (h ? 420 : 300) && e.t > (h ? .9 : .7) && p.x + 34 > e.a && p.x < e.b) { e.s = 'wind'; e.t = 0; e.dir = to; } }

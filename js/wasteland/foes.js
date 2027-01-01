@@ -8,7 +8,8 @@ function wildFoes() {
   bee(3950, 1920); bee(4330, 2010); boar(4200, 2260, 3560, 4690); // 水晶厅
   boar(5600, 1960, 5260, 5900); boar(7400, 1960, 6760, 8090, 1); // 东战壕和谷底
   bee(7400, 60); boar(8400, 300, 8110, 8690); boar(9000, 180, 8710, 9590, 1); bee(9150, -120); // 峡谷和营地
-  bee(5000, -60); bee(4300, -580); bee(3480, -560); bee(2980, -580); // 天空遗迹
+  bee(4235, -590); bee(3425, -600); for (const q of foes.slice(-2)) q.leash = 200; // 天空遗迹：只守在两座宽的浮岛上，不追到往上跳的窄台和脆弱地板那边
+  boar(9700, 1720, 9540, 10000); bee(9390, 1680); // 沉睡古道
   JAR.forEach((j, i) => { if (!(save.got || []).includes(i)) foes.push({ k: 'jar', id: i, x: j[0], y: j[1], w: 36, h: 44, hp: 1, vx: 0, dir: 1, s: '', t: 0, fl: 0, kb: 0 }); });
 }
 function wildSpawn() {
@@ -17,9 +18,9 @@ function wildSpawn() {
 }
 const ALERT = () => { for (const e of foes) if (e.k !== 'jar' && Math.hypot(e.x - p.x, e.y - p.y) < 800) e.mad = 6; };
 
-function flyChase(e, dt, sp, r) { // 会飞的怪：平时在原地附近飘，看见你就慢慢飞过来，不冲刺；碰到你一下会先退开。sp 是速度，r 是看见的距离
+function flyChase(e, dt, sp, r) { // 会飞的怪：平时在原地附近飘，看见你就慢慢飞过来，不冲刺；碰到你一下会先退开。sp 是速度，r 是看见的距离；有 leash 的只管离家这么远以内的人
   const dx = p.x + 17 - (e.x + e.w / 2), dy = p.y + 24 - (e.y + e.h / 2), d = Math.hypot(dx, dy) || 1, home = Math.hypot(e.x - e.hx, e.y - e.hy); e.cd = Math.max(0, e.cd - dt);
-  e.on = !(p.hid > 0) && (e.on ? d < r * 1.5 && home < 900 : d < r && home < 500); if (e.on) e.mad = .2; // 追的时候眼睛会变红
+  e.on = !unseen() && !(e.leash && Math.abs(p.x + 17 - e.hx - e.w / 2) > e.leash) && (e.on ? d < r * 1.5 && home < 900 : d < r && home < 500); if (e.on) e.mad = .2; // 追的时候眼睛会变红
   let tx, ty, v = sp; if (e.on && e.cd > 0) { tx = -dx; ty = -Math.abs(dy) - 60; } else if (e.on) { tx = dx; ty = dy; } else { tx = e.hx + Math.sin(e.t * .8) * 90 - e.x; ty = e.hy - e.y; v = Math.min(sp * .7, Math.hypot(tx, ty) * 2); }
   const l = Math.hypot(tx, ty) || 1, k = 1 - Math.exp(-3 * dt); e.vx = lerp(e.vx, tx / l * v, k); e.vy = lerp(e.vy, ty / l * v, k); if (Math.abs(e.on ? dx : e.vx) > 8) e.dir = Math.sign(e.on ? dx : e.vx);
   const mx = (e.vx + e.kb) * dt, my = (e.vy + Math.sin(e.t * 4) * 24) * dt; const L = e.on ? solids() : [], hit = (x, y) => L.some((s) => hitR({ x, y, w: e.w, h: e.h }, R(s))), free = !e.on || hit(e.x, e.y); // 追的时候不会穿墙；回家时可以，免得卡在角落
@@ -28,7 +29,7 @@ function flyChase(e, dt, sp, r) { // 会飞的怪：平时在原地附近飘，�
 }
 function wildFoe(e, dt) {
   if (e.k === 'jar') return; const q = e.mad > 0 ? 1.35 : 1; e.mad = Math.max(0, e.mad - dt); e.cd = Math.max(0, e.cd - dt);
-  const dx = p.x + 17 - (e.x + e.w / 2), dy = p.y + 30 - (e.y + e.h / 2), hid = p.hid > 0, level = !hid && Math.abs(dy) < 70;
+  const dx = p.x + 17 - (e.x + e.w / 2), dy = p.y + 30 - (e.y + e.h / 2), hid = unseen(), level = !hid && Math.abs(dy) < 70;
   if (e.k === 'boar') { // 只会来回走，走到尽头就转身
     e.vx = e.dir * 60; e.x += (e.vx + e.kb) * dt; if (e.x < e.a) { e.x = e.a; e.dir = 1; } if (e.x + e.w > e.b) { e.x = e.b - e.w; e.dir = -1; }
   } else if (e.k === 'turtle') { // 正面打不动，受击后缩壳

@@ -1,4 +1,4 @@
-// ---------- 骑士狗的样子：照圣卫军营设计图画。圆脸小狗、带眼缝的浅金头盔、垂耳、太阳纹胸甲、带侧翼的长枪、爪印盾、红披风 ----------
+// ---------- 气死狗的样子：照圣卫军营设计图画。圆脸小狗、带眼缝的浅金头盔、垂耳、太阳纹胸甲、带侧翼的长枪、爪印盾、红披风 ----------
 // 路径直接用设计图放大后的坐标（脚底中间是 600, 1130，朝左），画的时候再整体缩小到 KDS
 const KDS = .145, KG = { hi: '#f1e0a8', mid: '#d3b36c', lo: '#8f6d38', line: '#36200f', fur: '#f2d2a4', ear: '#dba873', cape: '#8d3841', cape2: '#4d1c27', trim: '#e0ab62' };
 const kGrad = {}, kFill = (a, b, y0, y1) => { const k = a + b + y0 + '|' + y1; if (!kGrad[k]) { const d = kGrad[k] = g.createLinearGradient(560, y0, 640, y1); d.addColorStop(0, a); d.addColorStop(1, b); } return kGrad[k]; };

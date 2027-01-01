@@ -4,7 +4,7 @@ const WAKE = 3.5, GETUP = { sit: [.5, 1.1], left: [1.35, 1.6], right: [2.05, 2.3
 function faintStep(dt) {
   p.vx = p.vy = 0; p.out += dt; const u = p.wake;
   if (!u) { if (p.out > .5 && ['left', 'right', 'up', 'down', 'jump', 'atk', 'use', 'heal', 'dash'].some((k) => K[k] || P[k])) { p.wake = dt; sfx(300, 380, .25, 'sine', .07); } return; }
-  p.wake += dt; const at = (s) => u < s && p.wake >= s;
+  p.wake += dt; const at = (s) => u < s && p.wake >= s; if (at(GETUP.sit[1])) wakeTalk();
   if (at(.55)) { sfx(180, 300, .3, 'triangle', .07); puff(p.x + 5, p.y + 58, 6, '#c5d6cf', 70, .5); }
   if (at(GETUP.left[0])) sfx(440, 520, .12, 'sine', .045); if (at(GETUP.right[0])) sfx(520, 620, .12, 'sine', .045);
   if (at(GETUP.stand[0] + .1)) { p.sq = -.16; sfx(392, 588, .22, 'sine', .1); puff(p.x + 17, p.y + 58, 7, '#ffe08a', 120, .6); }
@@ -24,6 +24,7 @@ function stepOn(...xs) { // 在脚下留一个发光的足迹；移动石台上�
 function hero(dt) {
   p.wind = Math.max(0, (p.wind || 0) - dt); for (const k of ['cd', 'inv', 'lock', 'dcd', 'coy', 'buf', 'atk']) p[k] = Math.max(0, p[k] - dt);
   p.sq = lerp(p.sq, 0, 1 - Math.exp(-14 * dt));
+  if (p.stun > 0) { p.stun -= dt; delete P.atk; delete P.jump; delete P.dash; delete P.use; } // 愣住时什么都不能做
   if (P.jump) p.buf = .12; if (P.atk) p.ab = .14; else p.ab = Math.max(0, (p.ab || 0) - dt);
   const mx = (K.right ? 1 : 0) - (K.left ? 1 : 0), free = p.lock <= 0;
   // 回血
@@ -58,7 +59,7 @@ function hero(dt) {
 function slashBox() { const c = p.x + 17; return p.aim === 'up' ? { x: c - 48, y: p.y - 78, w: 96, h: 92 } : p.aim === 'down' ? { x: c - 48, y: p.y + 40, w: 96, h: 86 } : { x: p.dir > 0 ? c : c - 104, y: p.y - 6, w: 104, h: 66 }; }
 function slash() {
   const b = slashBox(), pogo = () => { if (p.aim === 'down') { p.vy = -700; p.air = p.dj = true; p.jumping = false; } else if (p.aim === 'side') p.vx = -p.dir * 230; };
-  if (wild()) { cutShots(b); if (camp()) { knightHit(b, pogo); campSlash(b); } else beastHit(b, pogo); }
+  if (wild()) { cutShots(b); if (camp()) { knightHit(b, pogo); crackSlash(b); } else beastHit(b, pogo); if (haven()) riftSlash(b); }
   for (const e of foes) if (!p.hit.has(e) && hitR(b, e)) { p.hit.add(e); if (shellBlock(e)) continue; if (e.k === 'jar') { e.hp = 0; save.got.push(e.id); store(); drop(e.x + 18, e.y, 6); } pogo(); e.hp--; e.fl = .14; e.kb = p.aim === 'side' ? p.dir * FEEL.knock : 0; if (e.k === 'fly') e.vy = p.aim === 'up' ? -260 : p.aim === 'down' ? 260 : 0; if (e.k === 'turtle') { e.s = 'shell'; e.t = 0; } else if (['wind', 'roll', 'aim', 'sting', 'throw'].includes(e.s)) { e.s = 'walk'; e.t = .3; e.cd = .6; } gain(); impact(e.x + e.w / 2, e.y + e.h / 2, e.hp <= 0 ? 'kill' : 'hit'); if (e.hp <= 0) { puff(e.x + 27, e.y + 23, 14, '#c9aee0', 240, .55); drop(e.x + 20, e.y, 4); sfx(120, 45, .28, 'triangle', .16); } }
   foes = foes.filter((e) => e.hp > 0);
   if (p.aim === 'down' && !p.hit.has('spike') && SPIKE.some((s) => hitR(b, R(s)))) { p.hit.add('spike'); pogo(); sfx(420, 300, .13, 'triangle', .1); }

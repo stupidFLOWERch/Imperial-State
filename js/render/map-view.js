@@ -7,7 +7,7 @@ let mapT = 0, peeking = false, peekCv = null; // mapT：地图打开的时间
 function peekMap() { // 按住 Tab：游戏不停，地图半透明叠在上面。先画到另一张画布，再整张调淡
   if (!peekCv) peekCv = document.createElement('canvas'); if (peekCv.width !== cv.width || peekCv.height !== cv.height) { peekCv.width = cv.width; peekCv.height = cv.height; }
   const G = g, q = peekCv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, peekCv.width, peekCv.height); q.setTransform(S, 0, 0, S, 0, 0);
-  g = q; peeking = true; try { if (camp()) campMap(); else if (wild()) wildMap(); else mapView(); } finally { g = G; peeking = false; }
+  g = q; peeking = true; try { if (camp()) campMap(); else if (haven()) havenMap(); else if (wild()) wildMap(); else mapView(); } finally { g = G; peeking = false; }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = PEEK * clamp((T - mapT) / .12, 0, 1); g.drawImage(peekCv, 0, 0); g.restore();
 }
 // 荒原的房间：[编号, 矩形...]，矩形是 左, 上, 右, 下，用荒原内部坐标。改关卡布局时这里也要跟着改；hide 是还没发现就不画的地方
@@ -15,9 +15,10 @@ const ROOMS = [
   { k: 'start', r: [[0, 640, 1600, 900]] }, { k: 'bridge', r: [[1600, 720, 2100, 1000]] }, { k: 'ruins', r: [[2100, 520, 2800, 800], [2800, 480, 3120, 650]] }, { k: 'ring', r: [[3120, 300, 3760, 560], [3760, 330, 3900, 450]] },
   { k: 'lower', r: [[2800, 690, 3800, 900]] }, { k: 'arrow', r: [[3800, 700, 5000, 900]] }, { k: 'shrine', r: [[5000, 560, 5800, 900]] },
   { k: 'cave', r: [[2860, 1180, 4700, 1400], [3860, 900, 4100, 1180]] }, { k: 'high', r: [[3900, 90, 5400, 300]] }, { k: 'ledge', r: [[5400, 70, 6700, 300], [5610, 300, 5770, 560]] },
-  { k: 'sky1', r: [[2380, -700, 2840, -460]] }, { k: 'sky2', r: [[2840, -590, 4120, -470]] }, { k: 'sky3', r: [[4120, -660, 4720, -400]] }, { k: 'stair', r: [[4720, -420, 5000, -90], [5000, -210, 5400, 90]] }, { k: 'sky4', r: [[5400, -400, 5920, -150]] },
-  { k: 'beacon', r: [[0, 1690, 800, 1960], [800, 1760, 1250, 2060]] }, { k: 'wind', r: [[-60, 900, 60, 1690]], hide: () => !save.fa }, { k: 'west', r: [[1250, 1720, 3300, 1960], [2960, 1400, 3200, 1720]] },
+  { k: 'sky1', r: [[2380, -700, 2840, -460]] }, { k: 'sky2', r: [[2840, -590, 4120, -390]] }, { k: 'sky3', r: [[4120, -660, 4390, -400]] }, { k: 'stair', r: [[4390, -480, 5000, -90], [5000, -210, 5400, 170]] }, { k: 'sky4', r: [[5400, -400, 5920, -150]] },
+  { k: 'beacon', r: [[60, 1690, 800, 1960], [800, 1760, 1250, 2060]] }, { k: 'wind', r: [[540, 900, 740, 1690]], hide: () => !save.fa }, { k: 'west', r: [[1250, 1720, 3300, 1960], [2960, 1400, 3200, 1720]] },
   { k: 'crystal', r: [[3300, 1860, 4700, 2260]] }, { k: 'bulb', r: [[4400, 1610, 4700, 1860]], hide: () => !save.bulb && !(save.rooms || []).includes('bulb') }, { k: 'east', r: [[4700, 1720, 6500, 1960]] }, { k: 'depth', r: [[6500, 1600, 8100, 1960]] }, { k: 'nook', r: [[8100, 1800, 8360, 1960]], hide: () => !(save.rooms || []).includes('nook') },
+  { k: 'road', r: [[8360, 1780, 8700, 1960], [8700, 1380, 9520, 2040], [9520, 1380, 10020, 1720], [10020, 1380, 10560, 2040], [10560, 1380, 11460, 1760]], hide: () => !(save.rooms || []).includes('road') },
   { k: 'canyon', r: [[6700, 0, 8100, 400], [6880, 400, 7200, 1600]] }, { k: 'camp', r: [[8100, 40, 8700, 300], [8700, -80, 9600, 180]] }, { k: 'gate', r: [[9600, 60, 10320, 300]] }, { k: 'arena', r: [[10320, 170, 10600, 300], [10600, -160, 11700, 300]] }, { k: 'exit', r: [[11700, 140, 12300, 300]] },
 ];
 const inRoom = (r, x, y) => r.r.some((a) => x >= a[0] && x < a[2] && y >= a[1] - 60 && y <= a[3]);
@@ -56,13 +57,15 @@ function mapFrame(name, desc, legend, body) { // 石框、标题、右边的说�
   g.restore();
 }
 const LEG = [[MAPC.now + ' #f6f3b8', '所在区域'], [MAPC.on + ' ' + MAPC.line, '已探索区域'], [MAPC.off + ' ' + MAPC.offLine, '未探索区域'], ['hero', '当前位置'], ['boss', '区域 Boss'], ['rest', '休息点']];
-const mapShard = (X, Y) => { const l = save.lost; if (l && zoneAt(l.x) >= 4 === wild() && l.x > 25000 === camp()) { glow(X(l.x), Y(l.y - 40), 30, '#ff9d3c', .8); shard(X(l.x), Y(l.y - 40) + Math.sin(T * 4) * 2, 1.2); } };
+const landOf = (x) => x > 39000 ? 3 : x > 25000 ? 2 : x > 9000 ? 1 : 0; // 在哪一张大地图
+const mapShard = (X, Y) => { const l = save.lost; if (l && landOf(l.x) === landOf(p.x)) { glow(X(l.x), Y(l.y - 40), 30, '#ff9d3c', .8); shard(X(l.x), Y(l.y - 40) + Math.sin(T * 4) * 2, 1.2); } };
 function wildMap() {
   roomStep(); const X = (x) => 268 + (x - WX) * .0621, Y = (y) => 248 + (y + 700) * .152, has = (k) => save.rooms.includes(k), px = p.x + 17 - WX, py = p.y + 30, far = (r) => Math.min(...r.r.map((a) => Math.hypot(Math.max(a[0] - px, 0, px - a[2]), Math.max(a[1] - py, 0, py - a[3])))), vis = ROOMS.filter((r) => !r.hide || !r.hide()), cur = vis.reduce((a, b) => far(b) < far(a) ? b : a);
   const legend = [...LEG, ['power', '能力获取点'], ['fire', '烽火台'], ['item', '重要物品'], ['door', '隐藏通道'], ['exit', '区域出口']]; if (save.lost && save.lost.x > 9000 && save.lost.x < 25000) legend.push(['shard', '散落的光屑']);
   mapFrame('九天荒原', '曾是连接万古帝域与四方兽族的广袤荒原，如今残垣遍野，古战迹与风化巨碑散落，草木复生，仍能感受到昔日大战的余威。', legend, () => {
-    mapRooms(vis.map((r) => ({ r: r.r.map((a) => [a[0] + WX, a[1], a[2] + WX, a[3]]), seen: has(r.k), now: r === cur })), X, Y, WSOLID); const at = (k, id, x, y, s = .72) => has(k) && mapIcon(id, X(x + WX), Y(y), s);
-    at('start', 'rest', 640, 775); at('ring', 'rest', 3440, 430); at('east', 'rest', 5080, 1840); at('gate', 'rest', 9900, 180); if (!save.dj) at('shrine', 'power', 5400, 730, .78); at('beacon', save.fa ? 'fire' : 'fire0', 330, 1830, .8); at('sky1', save.fb ? 'fire' : 'fire0', 2590, -580, .8);
+    mapRooms(vis.map((r) => ({ r: r.r.map((a) => [a[0] + WX, a[1], a[2] + WX, a[3]]), seen: has(r.k), now: r === cur })), X, Y, WSOLID.concat(FLOORS.filter((f) => f.sky).map((f) => f.r))); const at = (k, id, x, y, s = .72) => has(k) && mapIcon(id, X(x + WX), Y(y), s);
+    at('ring', 'rest', 3440, 430); at('east', 'rest', 5080, 1840); at('gate', 'rest', 9900, 180); at('beacon', save.fa ? 'fire' : 'fire0', 330, 1830, .8); at('sky1', save.fb ? 'fire' : 'fire0', 2590, -580, .8);
+    if (!cracked(ROADWALL)) at('nook', 'door', 8330, 1870, .5); at('road', 'rest', 10780, 1640); at('road', 'door', 11240, 1640, .6);
     at('cave', 'door', 4560, 1290, .56); if (!save.bulb) at('bulb', 'item', 4550, 1730, .72); at('exit', 'exit', 12000, 220, .8); if (has('gate') || has('arena')) mapIcon('boss', X(11150 + WX), Y(70), .95); mapShard(X, Y); mapHero(X(p.x + 17), Y(py) - 2, .55);
   });
 }

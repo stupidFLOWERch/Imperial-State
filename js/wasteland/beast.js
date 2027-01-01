@@ -6,7 +6,8 @@ function beastPick() {
 }
 function beastStep(dt) {
   const b = beast; b.fl = Math.max(0, b.fl - dt); b.rec *= Math.exp(-14 * dt); if (b.s === 'sleep') return; // 先把受击闪白倒数完，不然睡着后会一直是白的
-  if (b.s === 'wait') { if (p.x > AL2 + 170 && p.y < 420) { doors = 2; bset('intro', 2.2); banner = { n: '荒原战兽', s: '被戾气缠住的旧战场老兵', t: 3 }; sfx(90, 45, 1, 'sawtooth', .14); jolt(12); p.vx = 0; } return; }
+  if (b.s === 'wait') { if (p.x > AL2 + 170 && p.y < 420 && p.ground) { doors = 2; shoo(AL2, AR2); bset('intro', 2.2); p.vx = 0; if (meet('beast')) { talk = { who: '荒原战兽', l: ['（它趴在石环中间，浑身冒着黑气。背上插着一面破军旗。）', '（听见脚步声，它猛地抬起头。）', '（它好像还以为，仗没有打完。）'], i: 0, wait: .4 }; mode = 'talk'; } } return; }
+  if (b.s === 'intro' && !b.hi) { b.hi = true; banner = { n: '荒原战兽', s: '被戾气缠住的旧战场老兵', t: 3 }; sfx(90, 45, 1, 'sawtooth', .14); jolt(12); }
   b.t -= dt; const go = b.t <= 0; b.vx = 0;
   if (b.s === 'intro' || b.s === 'rest' || b.s === 'stun' || b.s === 'turn') { if (go) beastPick(); }
   else if (b.s === 'paw') { if (Math.random() < .3) puff(b.x + 75 - b.dir * 60, 296, 1, '#c9b98c', 130, .4); if (go) { bset('ram', 4); sfx(80, 200, .5, 'sawtooth', .1); } }

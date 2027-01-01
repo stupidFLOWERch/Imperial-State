@@ -15,9 +15,10 @@
 | `js/enemies` | 旧四段的小怪 |
 | `js/world` | 旧四段的关卡、互动和对话 |
 | `js/wasteland` | 九天荒原：地图、敌人、战兽、对白、画面 |
-| `js/camp` | 圣卫军营：地图、机关、守军、骑士狗、画面 |
+| `js/haven` | 苏醒之地和旅者营地：地形、人物、营地的灯、画面 |
+| `js/camp` | 圣卫军营：地图、机关、守军、气死狗、画面 |
 | `js/render` | 通用画法、界面、光照、微调参数、每帧画面 |
-| `js/ui` | 主页面和暂停菜单 |
+| `js/ui` | 主页面、暂停菜单、“能力获得”画面 |
 | `js/main.js` | 读存档、开始循环，必须最后加载 |
 
 这些是按顺序加载的普通脚本，不是 `import` / `export` 模块，因为浏览器不让双击打开的网页加载那种模块。所以：
@@ -36,6 +37,7 @@
 | `UI` `pick` `goBack` | `ui/menu.js` | 菜单的音效（移动、确定、返回、滑动、暂停、开始）、选中时的闪光、返回上一页。菜单里 `Z` / 回车确定，`X` / `Esc` 返回；`UP` 记着每页返回到哪里 |
 | `titleArt` `HOME` | `ui/title-art.js` | 主页背景：`assets/ui/title.webp` 加上火光、火星、薄雾、落叶；图没载入时用回荒原实景 |
 | `ICON` `uiIcon` | `ui/title-art.js` | 图标集 `assets/ui/icons.webp`，每格 96px。菜单里用 `btn(…, { i: 'gear' })` 选图标，图标的小动作写在 `css/style.css` |
+| `gift` `gainStep` `drawGain` | `ui/gain.js` | 拿到新能力的整页画面。设 `gift = { t: 0 }` 就会打开，游戏停住，按跳跃、互动、攻击或 Enter 关掉。底图 `assets/ui/ability.webp` 没有字，字都由代码写 |
 | `goldFrame` `plate` `keyCap` `hudBulb` | `render/hud.js` `render/tips.js` | 黑金风格的对话框、按键和血量灯泡；颜色在 `TIP` |
 | `sfx` `crack` `hum` | `core/audio.js` | 音调、噪声、回血蓄力声 |
 | `FEEL` `impact` | `core/feel.js` | 手感参数、命中反馈 |
@@ -45,14 +47,14 @@
 | `refill` `backStep` | `core/state.js` | 休息时补回被打倒的小怪：活着的不动，要补的等离开画面才出现 |
 | `hero` `slash` | `player/hero.js` | 主角移动和回血、攻击判定 |
 | `enemies` | `enemies/foes.js` | 小怪行为 |
-| `choose` `bossStep` `knightHit` `beat` | `camp/knight.js` | 骑士狗选招、出招、挨打、被打败；场地是 `AL`～`AR`，地面高度是 `KY` |
+| `choose` `bossStep` `knightHit` `beat` | `camp/knight.js` | 气死狗选招、出招、挨打、被打败；场地是 `AL`～`AR`，地面高度是 `KY` |
 | `CSOLID` `TURRET` `GRATE` `CRACK` `ELEV` | `camp/map.js` | 军营的平台、连弩、铁栅、裂墙、升降梯；`csolids` 是会变的（铁闸、吊桥、裂墙、升降梯） |
 | `campStep` `CROOMS` | `camp/step.js` | 军营每一步、地图上的房间 |
 | `campFoes` `campFoe` `houndBlock` | `camp/foes.js` | 守军的摆放、行为；盾犬目前没有放进地图 |
 | `flyChase` | `wasteland/foes.js` | 蜂兵和猫头鹰共用的飞行追人，参数是速度和看见的距离 |
 | `RAMPART` `CSET` `pave` | `camp/paint.js` | 不会动的城墙塔楼、帐篷旗帜、石板地，画进场景贴图 |
 | `campProps` `campMap` `campBack` | `camp/scene.js` `camp/background.js` | 会动的机关和火把、军营地图、暮色远景 |
-| `campDrawFoe` `drawBoss` | `camp/foe-art.js` `camp/knight-art.js` | 守军和骑士狗的造型 |
+| `campDrawFoe` `drawBoss` | `camp/foe-art.js` `camp/knight-art.js` | 守军和气死狗的造型 |
 | `ELDER` `REST` `LINES` | `wasteland/story.js` `world/mutter.js` | 婆婆按 E 的对白；以 `>` 开头的句子是小精灵说的 |
 | `MUTTER` | `world/mutter.js` | 婆婆路过时的自言自语；`mutterStep` 在路过时自动播放，不暂停游戏 |
 | `interact` | `world/interact.js` | 按 E 的互动 |
@@ -127,7 +129,7 @@
 | 离开平台后仍可起跳 | 0.09 秒 |
 | 提前按跳 / 攻击仍有效 | 0.12 / 0.14 秒 |
 
-改了跳跃、速度或冲刺后，要重新确认：只有二段跳过不了裂口，加上冲刺能过；没有二段跳上不了荒原高地，也不能靠谷底的气流上去；其他坑不用冲刺也能过。
+改了跳跃、速度或冲刺后，要重新确认：只有二段跳过不了裂口，加上冲刺能过；荒原和军营的主路没有二段跳和冲刺也走得完；沉睡古道两样缺一不可。
 
 ## 打包成 exe
 
@@ -145,14 +147,21 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 
 ## 存档
 
-存在浏览器的 `localStorage`，键名是 `forest-sprite-2`：
+最多 3 个，存在浏览器的 `localStorage`。存档 1 的键名是 `forest-sprite-2`（原来的存档自动变成存档 1），另外两个后面加 `-slot2`、`-slot3`。上次玩的是哪一个，记在选项的 `slot`。每个存档的内容：
 
 | 字段 | 内容 |
 |---|---|
-| `bench` | 上次的休息点：`wake`、`lamp1`、`ring`、`deep`、`gate`、`hut`、`lamp`，军营是 `camp1`～`camp3` |
-| `lamps` | 点亮过的灯盏，名字同上；`lamp1` 看 `lit` |
+| `bench` | 上次的休息点：`wake`、`home`、`ring`、`deep`、`gate`、`old`、`hut`、`lamp`，军营是 `camp1`～`camp3` |
+| `lamps` | 点亮过的灯盏，名字同上 |
 | `dash` / `dj` | 是否获得冲刺 / 二段跳 |
-| `lit` | 第一盏灯是否亮了 |
+| `lit` | 第一盏灯（旅者营地）是否亮了，决定天色 |
+| `up` | 是否在苏醒之地醒来过，决定睡醒时说哪一段 |
+| `tipMove` `tipJump` | 移动、跳跃提示是否已经出现过；每个存档各只出现一次 |
+| `tipAtk` | 攻击提示是否已经出现过；每个存档只在第一次遇到怪物时出现一次 |
+| `folk` | 和营地的人各聊过几次 |
+| `hv` `rs` | 已经换成苏醒之地开场的存档；重生点已经搬回过一次 |
+| `rift` | 苏醒之地下层裂开的地面是否已经砸开（现在还没有办法砸开） |
+| `met` | 见过气死狗、荒原战兽几次，决定说哪句开场白 |
 | `beast` | 是否打败荒原战兽 |
 | `cells` | 荒原地图去过的格子 |
 | `rooms` | 荒原和军营去过的房间（军营的以 `c-` 开头）；没有它的旧存档用 `cells` 推算 |
@@ -161,18 +170,19 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 | `nap` | 睡着的战兽看过几段 |
 | `bulb` | 是否拿到新灯泡（血量上限 6） |
 | `mv` | 地图版本；没有它的旧存档，掉在斗技场一带的光屑会移到新位置 |
-| `boss` | 是否打败骑士狗 |
-| `kn` / `letter` | 和睡着的骑士狗说过几次话 / 是否看过信 |
+| `boss` | 是否打败气死狗 |
+| `kn` / `letter` | 和睡着的气死狗说过几次话 / 是否看过信 |
 | `gate` | 军营的吊桥是否放下 |
 | `walls` | 撞开的裂墙 |
 | `coins` | 身上的光屑数量 |
+| `sec` | 玩了多少秒，暂停和对话不算 |
 | `lost` | 死亡时掉的那一堆：位置和数量；没有就是空 |
 | `crack` | 小精灵现在是不是裂开的样子 |
 | `seen` | 六个区域是否去过，军营是最后一个 |
 
 选项另外存在 `forest-sprite-opt`，开始新游戏不会清掉。
 
-读存档的代码必须放在所有 `BENCH` 登记之后（现在在 `js/main.js`）。以前放得太早，荒原的存档刷新后读不回来，已修好。
+读存档的代码必须放在所有 `BENCH` 登记之后（在 `js/main.js` 呼叫 `core/state.js` 的 `readSlot`，旧格式也在那里补齐）。以前放得太早，荒原的存档刷新后读不回来，已修好。
 
 清除浏览器数据会丢失存档和选项。旧版的 `forest-sprite-1` 不再读取，所以加入荒原后会从头开始。改变字段含义时要换键名，否则旧存档可能出错。`seen` 按区域顺序存，增加区域或调整顺序时尤其要注意。
 
@@ -189,10 +199,10 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 
 每次改动后至少确认：
 
-1. 从荒原醒来，拿到二段跳，打败荒原战兽，走到出口。
-2. 从荒原出口走进军营，拿到圣辉冲刺，打败骑士狗，走到皇城。
+1. 从苏醒之地醒来，走到营地，进荒原，点亮两座烽火台，打败荒原战兽，走到出口；军营里打败气死狗，拿到二段跳。
+2. 从荒原出口走进军营，拿到圣辉冲刺，打败气死狗，走到皇城。
 3. 向前、向上、空中向下三种攻击都能打中。
 4. 回血成功扣 2 格光；中途松手或被打中不扣。
-5. 骑士狗能打赢，打完有对话，右边的门打开。
+5. 气死狗能打赢，打完有对话，右边的门打开。
 6. 有冲刺能过裂口，到达结尾画面。
 7. 死亡后回到休息点；刷新页面后进度还在。

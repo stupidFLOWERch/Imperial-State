@@ -49,7 +49,7 @@ function heldNeedle(n, F, k, dim) { // 残针画在身前，再把拳头盖回�
 }
 function emote() { // 站着时的表情，-1 是照常待机：0 吃惊、2 开心、3 得到东西、4 疑问、5 沉默
   if (mode === 'talk' && talk) { const s = lineOf(talk).s; return talk.who === '？？？' || /[？?]/.test(s) ? 4 : /…/.test(s) || talk.who === '皇宫大门' ? 5 : -1; }
-  if (p.ign && p.ign.done) return 2; if (banner && banner.t > 3.2) return 3; if (mutter && !mutter.i && mutter.t < .9) return 0; return -1;
+  if (T - gaspT < STARE.face) return 0; if (p.ign && p.ign.done) return 2; if (banner && banner.t > 3.2) return 3; if (mutter && !mutter.i && mutter.t < .9) return 0; return -1;
 }
 function heroFrame(run) { // 现在该用哪一帧；第二项 true 表示不跟着 dir 翻面
   const at = (u, ...a) => { for (let i = 0; i < a.length; i += 2) if (u < a[i + 1]) return a[i]; return a[a.length - 2]; }, np = p.np, still = p.ground && Math.abs(p.vx) < 40;

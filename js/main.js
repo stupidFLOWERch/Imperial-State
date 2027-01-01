@@ -1,6 +1,5 @@
-// 必须等所有地图都登记好 BENCH 以后才读存档，不然荒原的休息处会被当成无效
-try { const o = JSON.parse(localStorage.getItem(SAVE)); if (o && BENCH[o.bench]) { save = { ...save, ...o, mv: 2 }; if (!o.lamps) save.lamps = o.bench === 'wake' ? [] : [o.bench]; // 旧存档：上次休息的那盏灯算点亮过
-  if (!o.mv && o.lost && o.lost.x > WX + 6700) save.lost = { ...o.lost, x: o.lost.x + 4200 }; } } catch (e) {}
+// 必须等所有地图都登记好 BENCH 以后才读存档（readSlot 在 core/state.js），不然荒原的休息处会被当成无效
+slot = lastSlot() || 1; save = readSlot(slot) || fresh(); // 接着上次玩的那一个
 if (HOST) { if (opt.full) HOST.postMessage('full1'); addEventListener('keydown', (e) => { if (e.code === 'F11' && !e.repeat) { opt.full = opt.full ? 0 : 1; saveOpt(); HOST.postMessage('full' + opt.full); if (mode === 'menu' && view === 'set') show('set'); } }); }
 openTitle();
 let last = performance.now(), acc = 0;
