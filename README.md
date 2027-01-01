@@ -95,6 +95,8 @@
 powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 ```
 
+目前先用 `index.html` 开发，之前打包过的 exe 不包含最新内容。
+
 两种玩法的存档是分开的，各有 3 个存档位。在主页面的“选择存档”里切换或删除；开始新游戏会用空的位置，不会盖掉旧的。
 
 ### 默认操作
@@ -120,5 +122,5 @@ powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1
 | [游戏设计](docs/game-design.md) | 四幕剧情、Boss、十三区地图、能力，以及待决定的问题 |
 | [地图一：九天荒原](docs/map-01-wasteland.md) | 布局图、路线、机关、敌人、区域 Boss |
 | [开场地区：苏醒之地和旅者营地](docs/map-00-haven.md) | 醒来、地底旧道、营地的第一盏灯、营地里的人（试做） |
-| [地图二：圣卫军营](docs/map-02-holy-camp.md) | 路线、机关、守军、骑士狗 |
+| [地图二：圣卫军营](docs/map-02-holy-camp.md) | 路线、机关、守军、气死狗 |
 | [技术说明](docs/technical.md) | 代码结构、手感参数、存档、已知限制 |
